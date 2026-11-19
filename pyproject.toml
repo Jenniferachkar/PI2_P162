@@ -1,0 +1,39 @@
+# Fichier de config du projet (remplace l'ancien setup.py).
+# Avec ça on peut faire "pip install -e ." et importer "pi2" de n'importe où.
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pi2"
+version = "0.1.0"
+description = "PI² P162 - Estimation du paramètre de Hurst (variations discrètes de Coeurjolly) et autocorrélation sur données de marché"
+requires-python = ">=3.10"
+authors = [
+    { name = "Jennifer El Achkar" },
+    { name = "Mathias François" },
+    { name = "Alexis Gardy" },
+    { name = "Ilyasse Dounia" },
+    { name = "Rayan Garch" },
+]
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "matplotlib",
+    "statsmodels",
+    "openpyxl",   # pour lire les exports Bloomberg en .xlsx
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "python-docx"]
+
+[tool.setuptools.packages.find]
+# on utilise la structure "src/" : le code est dans src/pi2
+where = ["src"]
+
+[tool.pytest.ini_options]
+# comme ça pytest trouve le package pi2 même sans faire pip install -e .
+pythonpath = ["src"]
+testpaths = ["tests"]

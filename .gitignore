@@ -1,0 +1,33 @@
+# --- Python ---
+# les fichiers compilés que python crée tout seul, aucun intérêt dans git
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# --- environnements virtuels ---
+# chacun crée son .venv chez lui, on ne le pousse pas (trop lourd + dépend de la machine)
+.venv/
+venv/
+env/
+
+# --- tests / notebooks ---
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- données ---
+# IMPORTANT : les données Bloomberg ne doivent PAS aller sur GitHub
+# (conditions d'utilisation de Bloomberg). On ignore tout le dossier
+# sauf le .gitkeep qui sert juste à garder le dossier vide dans le dépôt.
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# --- divers ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*.docx
