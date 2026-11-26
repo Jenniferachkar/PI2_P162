@@ -30,7 +30,8 @@ sys.path.insert(0, str(RACINE / "src"))   # pour pouvoir importer pi2 sans pip i
 
 from pi2.data.bloomberg import compute_returns, load_bloomberg_csv, volatility_proxies  # noqa: E402
 
-EXTENSIONS = {".csv", ".txt", ".xlsx", ".xls"}
+# pas de .xls (vieux Excel) : il faudrait installer xlrd en plus, on réenregistre en .xlsx
+EXTENSIONS = {".csv", ".txt", ".xlsx"}
 
 
 def preparer_une_serie(chemin: Path, window: int = 20, kind: str = "log") -> pd.DataFrame:
@@ -61,6 +62,18 @@ def main(argv: list[str] | None = None) -> pd.DataFrame:
         return pd.DataFrame()
 
     args.out.mkdir(parents=True, exist_ok=True)
+
+    # nom du fichier de sortie : normalement le même que l'entrée (cac.csv -> cac.csv).
+    # Mais si on a cac.csv ET cac.xlsx, le 2e écraserait le 1er : dans ce cas on
+    # ajoute l'extension au nom (cac_csv.csv, cac_xlsx.csv). Pareil pour un fichier
+    # qui s'appellerait "summary" (le nom est déjà pris par le résumé).
+    noms = [p.stem for p in fichiers]
+
+    def nom_sortie(p: Path) -> str:
+        if noms.count(p.stem) > 1 or p.stem == "summary":
+            return f"{p.stem}_{p.suffix[1:].lower()}"
+        return p.stem
+
     resume = []
     for chemin in fichiers:
         # un fichier cassé ne doit pas empêcher de traiter les autres
@@ -68,21 +81,22 @@ def main(argv: list[str] | None = None) -> pd.DataFrame:
             table = preparer_une_serie(chemin, window=args.window, kind=args.kind)
         except Exception as e:  # on veut vraiment tout attraper ici pour continuer la boucle
             print(f"[ERREUR] {chemin.name} : {e}")
-            resume.append({"serie": chemin.stem, "statut": f"erreur : {e}"})
+            resume.append({"serie": nom_sortie(chemin), "statut": f"erreur : {e}"})
             continue
 
-        table.to_csv(args.out / f"{chemin.stem}.csv", index_label="date")
+        table.to_csv(args.out / f"{nom_sortie(chemin)}.csv", index_label="date")
 
         # petit résumé pour vérifier d'un coup d'oeil que l'export est correct
         # (10 ans de données journalières ~ 2500 points)
         r = table["r"].dropna()
         resume.append({
-            "serie": chemin.stem,
+            "serie": nom_sortie(chemin),
             "statut": "ok",
             "debut": table.index.min().date(),
             "fin": table.index.max().date(),
             "n_prix": len(table),
-            "n_annees": round((table.index.max() - table.index.min()).days / 365.25, 1),
+            "n_annees": round(  # 365.25 jours par an en moyenne (années bissextiles)
+                (table.index.max() - table.index.min()).days / 365.25, 1),
             "r_moyen": r.mean(),
             "r_ecart_type": r.std(),
             "r_min": r.min(),
