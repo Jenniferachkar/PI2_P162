@@ -19,6 +19,8 @@ du format d'origine.
 
 from __future__ import annotations
 
+import csv
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -59,19 +61,27 @@ def _lire_brut(path: Path) -> pd.DataFrame:
     # (vieux exports Windows avec des accents)
     for encodage in ("utf-8-sig", "latin-1"):
         try:
-            with open(path, encoding=encodage) as f:
-                lignes = [f.readline() for _ in range(20)]
-            sep = _deviner_separateur(lignes)
-            return pd.read_csv(
-                path, sep=sep, header=None, dtype=str, encoding=encodage,
-                keep_default_na=False,      # on gère les NA nous-mêmes
-                skip_blank_lines=True,
-                engine="python",            # plus lent mais accepte les lignes de longueur différente
-                on_bad_lines="skip",
-            )
+            with open(path, encoding=encodage, newline="") as f:
+                lignes = f.read().splitlines()
+            break
         except UnicodeDecodeError:
             continue
-    raise ValueError(f"Impossible de lire {path} (encodage inconnu)")
+    else:
+        raise ValueError(f"Impossible de lire {path} (encodage inconnu)")
+
+    # Au début j'utilisais pd.read_csv, mais les lignes d'en-tête Bloomberg
+    # ("Security", "Start Date"...) n'ont pas le même nombre de colonnes que le
+    # tableau, et pandas sautait alors des lignes de données sans rien dire.
+    # Avec le module csv on lit ligne par ligne puis on complète les lignes trop
+    # courtes avec des "" pour avoir un tableau rectangulaire.
+    lignes = [l for l in lignes if l.strip()]          # on enlève les lignes vides
+    sep = _deviner_separateur(lignes[:20])
+    rangees = list(csv.reader(lignes, delimiter=sep))
+    if not rangees:
+        return pd.DataFrame()
+    largeur = max(len(r) for r in rangees)
+    rangees = [r + [""] * (largeur - len(r)) for r in rangees]
+    return pd.DataFrame(rangees, dtype=object)
 
 
 def _trouver_ligne_entete(brut: pd.DataFrame) -> int:
@@ -120,6 +130,15 @@ def _vers_dates(colonne: pd.Series) -> pd.Series:
     if pd.api.types.is_datetime64_any_dtype(colonne):
         return colonne
 
+    # Excel lu avec dtype=object : la colonne contient des objets datetime python.
+    # Attention piège : si on les passe en texte on obtient "2024-01-03 00:00:00"
+    # et le parseur "jour d'abord" en dessous le lisait comme le 1er mars !
+    # (bug trouvé grâce à test_xlsx). Donc on les convertit directement.
+    non_vides = colonne.dropna()
+    # (pd.Timestamp hérite de datetime, lui-même de date, donc un seul test suffit)
+    if len(non_vides) > 0 and non_vides.map(lambda v: isinstance(v, (date, np.datetime64))).all():
+        return pd.to_datetime(colonne, errors="coerce")
+
     texte = colonne.astype(str).str.strip()
 
     # cas numéro de série Excel (que des chiffres)
@@ -127,8 +146,8 @@ def _vers_dates(colonne: pd.Series) -> pd.Series:
     if nombres.notna().mean() > 0.9:
         return pd.to_datetime(nombres, unit="D", origin="1899-12-30", errors="coerce")
 
-    # format ISO yyyy-mm-dd (le plus sûr, pas d'ambiguïté jour/mois)
-    iso = pd.to_datetime(texte, format="%Y-%m-%d", errors="coerce")
+    # format ISO yyyy-mm-dd, avec ou sans heure (le plus sûr, pas d'ambiguïté jour/mois)
+    iso = pd.to_datetime(texte, format="ISO8601", errors="coerce")
     if iso.notna().mean() > 0.9:
         return iso
 
@@ -166,27 +185,30 @@ def load_bloomberg_csv(path: str | Path) -> pd.DataFrame:
     if brut.empty:
         raise ValueError(f"{path.name} est vide")
 
-    # 1) on repère la ligne d'en-tête et on s'en sert comme noms de colonnes
+    # 1) on repère la ligne d'en-tête, on garde ses noms et les lignes en dessous
     i_entete = _trouver_ligne_entete(brut)
     noms = [str(c).strip().lower() for c in brut.iloc[i_entete].tolist()]
-    df = brut.iloc[i_entete + 1:].copy()
-    df.columns = noms
+    df = brut.iloc[i_entete + 1:]
 
-    # 2) on trouve la colonne de date et celle du prix
-    col_date = "date" if "date" in noms else "dates"
-    colonnes_prix = [c for c in noms if c in NOMS_COLONNE_PRIX]
-    if colonnes_prix:
-        col_prix = colonnes_prix[0]
+    # 2) on trouve la colonne de date et celle du prix.
+    # On travaille avec les POSITIONS des colonnes et pas leurs noms : un export
+    # BDH avec plusieurs titres côte à côte a plusieurs colonnes "Date" et
+    # "PX_LAST", et df["date"] renverrait alors plusieurs colonnes d'un coup.
+    # Dans ce cas on prend le premier titre (un fichier = une série, c'est plus simple).
+    i_date = next(i for i, c in enumerate(noms) if c in ("date", "dates"))
+    i_prix_possibles = [i for i, c in enumerate(noms) if c in NOMS_COLONNE_PRIX and i > i_date]
+    if i_prix_possibles:
+        i_prix = i_prix_possibles[0]
     else:
-        # pas de nom reconnu : si il y a juste 2 colonnes non vides, on prend l'autre
-        autres = [c for c in noms if c != col_date and c not in ("", "nan", "none")]
+        # pas de nom reconnu : si il y a juste 1 autre colonne non vide, c'est le prix
+        autres = [i for i, c in enumerate(noms) if i != i_date and c not in ("", "nan", "none")]
         if len(autres) != 1:
             raise ValueError(f"Colonne PX_LAST introuvable dans {path.name} (colonnes : {noms})")
-        col_prix = autres[0]
+        i_prix = autres[0]
 
     # 3) conversion des types
-    dates = _vers_dates(df[col_date])
-    prix = df[col_prix].map(_vers_float).astype(float)
+    dates = _vers_dates(df.iloc[:, i_date])
+    prix = df.iloc[:, i_prix].map(_vers_float).astype(float)
 
     propre = pd.DataFrame({"px_last": prix.to_numpy()}, index=pd.DatetimeIndex(dates, name="date"))
 
