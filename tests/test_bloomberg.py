@@ -205,3 +205,35 @@ def test_proxys_window_invalide():
     r = pd.Series([0.01, -0.02, 0.03])
     with pytest.raises(ValueError):
         volatility_proxies(r, window=0)
+
+
+# ---------------------------------------------------------------------------
+# script scripts/prepare_data.py
+# ---------------------------------------------------------------------------
+
+def test_script_prepare_data(tmp_path):
+    # on lance le script sur un faux dossier raw/ avec un bon fichier et un fichier cassé
+    import importlib.util
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parents[1] / "scripts" / "prepare_data.py"
+    spec = importlib.util.spec_from_file_location("prepare_data", script)
+    prepare_data = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(prepare_data)
+
+    raw, out = tmp_path / "raw", tmp_path / "processed"
+    raw.mkdir()
+    lignes = "\n".join(f"{d.date()},{100 + i}" for i, d in enumerate(pd.date_range("2024-01-01", periods=30, freq="B")))
+    (raw / "bon.csv").write_text("Date,PX_LAST\n" + lignes + "\n", encoding="utf-8")
+    (raw / "casse.csv").write_text("rien,a,voir\n1,2,3\n", encoding="utf-8")
+
+    resume = prepare_data.main(["--raw", str(raw), "--out", str(out), "--window", "5"])
+
+    # le fichier cassé est signalé mais n'arrête pas le script
+    assert set(resume["statut"].str[:6]) == {"ok", "erreur"}
+    table = pd.read_csv(out / "bon.csv", index_col="date", parse_dates=True)
+    assert list(table.columns) == ["px_last", "log_price", "r", "abs_r", "r2", "rv"]
+    assert len(table) == 30
+    assert np.isnan(table["r"].iloc[0])                       # pas de rendement le 1er jour
+    assert table["r"].iloc[1] == pytest.approx(np.log(101 / 100))
+    assert (out / "summary.csv").exists()
