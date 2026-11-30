@@ -10,6 +10,9 @@ a besoin dans nos comptes rendus :
     # titres (niveaux 1 à 3), paragraphes, listes à puces "- ", listes "1. ",
     tableaux "| a | b |", citations "> ", **gras**, *italique* et `code`.
 Les cases [À COMPLÉTER ...] sont surlignées en jaune pour qu'on ne les oublie pas.
+
+Limites connues : pas d'images, pas de liens, et un seul niveau de sous-liste
+(une ligne "  - ..." indentée devient une puce de niveau 2).
 """
 
 from __future__ import annotations
@@ -35,6 +38,8 @@ MOTIF_INLINE = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[À (?:COMPLÉTER|
 def ajouter_texte(paragraphe, texte: str) -> None:
     """Ajoute du texte à un paragraphe Word en gérant gras / italique / code / à compléter."""
     texte = texte.replace("\\|", "|")   # dans les tableaux on échappe | en \|
+    # grâce aux parenthèses dans le motif, split garde aussi les morceaux
+    # **gras**, `code`... dans la liste : on les traite un par un
     for morceau in MOTIF_INLINE.split(texte):
         if not morceau:
             continue
@@ -47,6 +52,7 @@ def ajouter_texte(paragraphe, texte: str) -> None:
         elif morceau.startswith("[À "):
             run = paragraphe.add_run(morceau)
             run.font.highlight_color = WD_COLOR_INDEX.YELLOW
+        # > 2 pour ne pas prendre un "*" tout seul pour de l'italique
         elif morceau.startswith("*") and morceau.endswith("*") and len(morceau) > 2:
             paragraphe.add_run(morceau[1:-1]).italic = True
         else:
@@ -162,7 +168,9 @@ def convertir(md_path: Path, docx_path: Path) -> None:
 
         # --- listes ---
         if re.match(r"^[-*]\s+", brut):
-            p = doc.add_paragraph(style="List Bullet")
+            # ligne indentée ("  - ...") = sous-liste -> puce de niveau 2
+            style = "List Bullet 2" if ligne.startswith(("  ", "\t")) else "List Bullet"
+            p = doc.add_paragraph(style=style)
             ajouter_texte(p, re.sub(r"^[-*]\s+", "", brut))
             i += 1
             continue
