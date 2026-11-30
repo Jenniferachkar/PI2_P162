@@ -20,6 +20,8 @@ du format d'origine.
 from __future__ import annotations
 
 import csv
+import re
+import warnings
 from datetime import date
 from pathlib import Path
 
@@ -27,55 +29,82 @@ import numpy as np
 import pandas as pd
 
 # tout ce que Bloomberg (ou Excel) peut mettre quand il n'y a pas de valeur
-VALEURS_MANQUANTES = {"", "#N/A N/A", "#N/A", "N/A", "NA", "NAN", "NULL", "-", "#VALUE!", "#N/A REQUESTING DATA..."}
+VALEURS_MANQUANTES = {"", "#N/A N/A", "#N/A", "N/A", "NA", "NAN", "NAT", "NONE", "NULL", "-",
+                      "#VALUE!", "#N/A REQUESTING DATA...", "#N/A INVALID SECURITY"}
 
 # noms de colonne qu'on accepte pour le prix de clôture
 NOMS_COLONNE_PRIX = {"px_last", "last price", "last_price", "close", "px last"}
+
+# formats de date "à slash" qu'on teste quand ce n'est pas de l'ISO.
+# Le jour d'abord en premier (PC en français), puis le format américain.
+FORMATS_DATE = ["%d/%m/%Y", "%m/%d/%Y", "%d/%m/%y", "%m/%d/%y", "%d.%m.%Y", "%d-%m-%Y"]
+
+# un numéro de série Excel "normal" : 20000 = 1954, 80000 = 2119.
+# Au-delà c'est sûrement autre chose (par ex. une date écrite 20240102)
+SERIE_EXCEL_MIN, SERIE_EXCEL_MAX = 20000, 80000
 
 
 # ---------------------------------------------------------------------------
 # petites fonctions "privées" (le _ devant = utilisées seulement dans ce fichier)
 # ---------------------------------------------------------------------------
 
-def _deviner_separateur(premieres_lignes: list[str]) -> str:
-    """Devine le séparateur d'un CSV en comptant les caractères candidats.
+def _est_manquant(valeur) -> bool:
+    """True si la case est vide ou contient un code "pas de valeur" (#N/A...)."""
+    if valeur is None:
+        return True
+    if isinstance(valeur, float) and np.isnan(valeur):
+        return True
+    return str(valeur).strip().upper() in VALEURS_MANQUANTES
 
-    On compte ";" et tabulations en premier : si un fichier est en ";", il a
-    sûrement aussi des virgules décimales, donc compter les "," ne marcherait pas.
+
+def _choisir_separateur(lignes: list[str]) -> str:
+    """Trouve le séparateur du CSV en cherchant la ligne d'en-tête du tableau.
+
+    Ma 1re version comptait juste les ";" dans le fichier, mais un seul ";" dans
+    une ligne de titre Bloomberg (ex "Fields: PX_LAST; PX_VOLUME") suffisait à
+    tout casser. Maintenant on essaie chaque séparateur et on garde celui qui
+    donne une ligne avec une case "Date" ET au moins une autre case remplie.
+    On teste ";" avant "," : un fichier en ";" a souvent des virgules décimales.
     """
-    texte = "\n".join(premieres_lignes)
-    if texte.count(";") > 0:
-        return ";"
-    if texte.count("\t") > 0:
-        return "\t"
-    return ","
+    for sep in (";", "\t", ","):
+        for rangee in csv.reader(lignes[:50], delimiter=sep):
+            cellules = [c.strip().lower() for c in rangee]
+            if ("date" in cellules or "dates" in cellules) and sum(1 for c in cellules if c) >= 2:
+                return sep
+    return ","   # par défaut ; de toute façon _trouver_ligne_entete plantera avec un message clair
+
+
+def _lire_texte(path: Path) -> list[str]:
+    """Lit un fichier texte en essayant plusieurs encodages."""
+    debut = path.read_bytes()[:2]
+    # Excel "Texte Unicode (*.txt)" écrit en UTF-16 (le fichier commence par FF FE ou FE FF)
+    if debut in (b"\xff\xfe", b"\xfe\xff"):
+        encodages = ("utf-16",)
+    else:
+        # utf-8-sig enlève le BOM qu'Excel ajoute parfois, sinon latin-1 (vieux exports Windows)
+        encodages = ("utf-8-sig", "latin-1")
+    for encodage in encodages:
+        try:
+            with open(path, encoding=encodage, newline="") as f:
+                return f.read().splitlines()
+        except UnicodeError:
+            continue
+    raise ValueError(f"Impossible de lire {path} (encodage inconnu)")
 
 
 def _lire_brut(path: Path) -> pd.DataFrame:
-    """Lit le fichier tel quel, sans en-tête, tout en texte (on nettoie après)."""
-    if path.suffix.lower() in {".xlsx", ".xls"}:
+    """Lit le fichier tel quel, sans en-tête (on nettoie après)."""
+    if path.suffix.lower() == ".xlsx":
         # header=None car on ne sait pas encore à quelle ligne est le vrai en-tête
         return pd.read_excel(path, header=None, dtype=object)
-
-    # encodage : utf-8-sig enlève le BOM qu'Excel ajoute parfois, sinon latin-1
-    # (vieux exports Windows avec des accents)
-    for encodage in ("utf-8-sig", "latin-1"):
-        try:
-            with open(path, encoding=encodage, newline="") as f:
-                lignes = f.read().splitlines()
-            break
-        except UnicodeDecodeError:
-            continue
-    else:
-        raise ValueError(f"Impossible de lire {path} (encodage inconnu)")
 
     # Au début j'utilisais pd.read_csv, mais les lignes d'en-tête Bloomberg
     # ("Security", "Start Date"...) n'ont pas le même nombre de colonnes que le
     # tableau, et pandas sautait alors des lignes de données sans rien dire.
     # Avec le module csv on lit ligne par ligne puis on complète les lignes trop
     # courtes avec des "" pour avoir un tableau rectangulaire.
-    lignes = [l for l in lignes if l.strip()]          # on enlève les lignes vides
-    sep = _deviner_separateur(lignes[:20])
+    lignes = [l for l in _lire_texte(path) if l.strip()]   # on enlève les lignes vides
+    sep = _choisir_separateur(lignes)
     rangees = list(csv.reader(lignes, delimiter=sep))
     if not rangees:
         return pd.DataFrame()
@@ -99,13 +128,15 @@ def _vers_float(valeur) -> float:
     Règle utilisée : si on a à la fois "," et ".", le DERNIER des deux est le
     séparateur décimal et l'autre sert pour les milliers.
     """
-    if valeur is None:
+    if _est_manquant(valeur):
         return np.nan
     if isinstance(valeur, (int, float, np.integer, np.floating)):
         return float(valeur)
-    s = str(valeur).strip().replace(" ", "").replace(" ", "")  # espaces insécables (Excel FR)
-    if s.upper() in VALEURS_MANQUANTES:
-        return np.nan
+    # on enlève tous les espaces. \s couvre aussi les espaces "invisibles" d'Excel FR :
+    # l'insécable   et l'insécable fine   que Windows 11 met entre les milliers
+    # (sans ça "7 543,18" devenait NaN et la ligne disparaissait). Et l'apostrophe
+    # suisse 1'234.50 au passage.
+    s = re.sub(r"[\s']", "", str(valeur))
     if "," in s and "." in s:
         if s.rfind(",") > s.rfind("."):
             s = s.replace(".", "").replace(",", ".")   # format européen 1.234,56
@@ -119,40 +150,95 @@ def _vers_float(valeur) -> float:
         return np.nan
 
 
-def _vers_dates(colonne: pd.Series) -> pd.Series:
-    """Convertit la colonne Date en datetime.
+def _serie_excel_vers_date(n: float) -> pd.Timestamp:
+    """Numéro de série Excel -> date (Excel compte les jours depuis le 30/12/1899)."""
+    if SERIE_EXCEL_MIN < n < SERIE_EXCEL_MAX:
+        return pd.Timestamp("1899-12-30") + pd.Timedelta(days=float(n))
+    return pd.NaT
 
-    Trois cas rencontrés :
-      - Excel donne déjà des datetime -> rien à faire
-      - Excel donne parfois le numéro de série (ex 45000 = nombre de jours depuis 1899-12-30)
-      - CSV : texte, en ISO (2026-11-30) ou à la française (30/11/2026)
+
+def _une_date_excel(v) -> pd.Timestamp:
+    """Convertit UNE case d'une colonne Excel : objet date, numéro de série, ou rien."""
+    # (pd.Timestamp hérite de datetime, lui-même de date, donc un seul test suffit)
+    if isinstance(v, (date, np.datetime64)):
+        return pd.Timestamp(v)
+    n = pd.to_numeric(v, errors="coerce")
+    if pd.notna(n):
+        return _serie_excel_vers_date(n)
+    return pd.NaT   # du texte au milieu des dates (une note en bas de la feuille...)
+
+
+def _vers_dates(colonne: pd.Series) -> pd.Series:
+    """Convertit la colonne Date en datetime (NaT pour les cases vides ou illisibles).
+
+    Cas possibles :
+      - Excel donne des objets datetime (parfois mélangés avec des numéros de série)
+      - Excel donne le numéro de série (ex 45000 = nombre de jours depuis 1899-12-30)
+      - CSV : texte en ISO (2026-11-30), à la française (30/11/2026) ou à
+        l'américaine (11/30/2026)
+
+    Les pourcentages "> 90 %" sont calculés seulement sur les cases remplies :
+    sinon un export BDH avec 2 titres (le 1er a un historique plus court, donc
+    plein de cases vides) faisait rater la détection.
     """
     if pd.api.types.is_datetime64_any_dtype(colonne):
         return colonne
 
-    # Excel lu avec dtype=object : la colonne contient des objets datetime python.
-    # Attention piège : si on les passe en texte on obtient "2024-01-03 00:00:00"
-    # et le parseur "jour d'abord" en dessous le lisait comme le 1er mars !
-    # (bug trouvé grâce à test_xlsx). Donc on les convertit directement.
-    non_vides = colonne.dropna()
-    # (pd.Timestamp hérite de datetime, lui-même de date, donc un seul test suffit)
-    if len(non_vides) > 0 and non_vides.map(lambda v: isinstance(v, (date, np.datetime64))).all():
-        return pd.to_datetime(colonne, errors="coerce")
+    resultat = pd.Series(pd.NaT, index=colonne.index, dtype="datetime64[ns]")
+    remplies = ~colonne.map(_est_manquant)
+    if not remplies.any():
+        return resultat
+    valeurs = colonne[remplies]
 
-    texte = colonne.astype(str).str.strip()
+    # --- cas Excel : objets date. ---
+    # Piège trouvé grâce à test_xlsx : si on passe ces objets en texte on obtient
+    # "2024-01-03 00:00:00", que le parseur "jour d'abord" lisait comme le 1er mars !
+    # Donc on les convertit case par case, sans repasser par du texte.
+    # Dès qu'il y a un objet date, c'est une colonne Excel : les autres cases sont
+    # soit des numéros de série, soit des notes (-> NaT + warning plus loin).
+    if valeurs.map(lambda v: isinstance(v, (date, np.datetime64))).any():
+        resultat[remplies] = valeurs.map(_une_date_excel).astype("datetime64[ns]")
+        return resultat
 
-    # cas numéro de série Excel (que des chiffres)
+    texte = valeurs.astype(str).str.strip()
+
+    # --- cas numéro de série Excel (que des nombres dans la bonne plage) ---
     nombres = pd.to_numeric(texte, errors="coerce")
-    if nombres.notna().mean() > 0.9:
-        return pd.to_datetime(nombres, unit="D", origin="1899-12-30", errors="coerce")
+    if nombres.between(SERIE_EXCEL_MIN, SERIE_EXCEL_MAX).mean() > 0.9:
+        resultat[remplies] = nombres.map(_serie_excel_vers_date).astype("datetime64[ns]")
+        return resultat
 
-    # format ISO yyyy-mm-dd, avec ou sans heure (le plus sûr, pas d'ambiguïté jour/mois)
+    # --- cas ISO yyyy-mm-dd (avec ou sans heure, ou 20240102) : pas d'ambiguïté ---
     iso = pd.to_datetime(texte, format="ISO8601", errors="coerce")
     if iso.notna().mean() > 0.9:
-        return iso
+        resultat[remplies] = iso
+        return resultat
 
-    # sinon on suppose jour/mois/année (export sur un PC en français)
-    return pd.to_datetime(texte, dayfirst=True, format="mixed", errors="coerce")
+    # --- cas jour/mois ou mois/jour ---
+    # Avant j'utilisais dayfirst=True, mais pandas le fait case par case : sur un
+    # fichier américain, "11/29/2024" était bien lu (pas de mois 29) mais
+    # "12/02/2024" devenait le 12 février. Les dates étaient mélangées sans erreur !
+    # Maintenant on teste chaque format en STRICT sur toute la colonne.
+    candidats = {}
+    for fmt in FORMATS_DATE:
+        essai = pd.to_datetime(texte, format=fmt, errors="coerce")
+        if essai.notna().mean() > 0.9:
+            candidats[fmt] = essai
+    if not candidats:
+        exemple = texte.iloc[0]
+        raise ValueError(f"Format de date non reconnu (exemple : {exemple!r})")
+
+    # Si plusieurs formats marchent (ex : 01/02/2024, 01/03/2024... qui se lisent
+    # dans les deux sens), on prend celui où les dates se suivent de plus près :
+    # ce sont des données JOURNALIÈRES, donc l'écart médian doit être ~1 jour
+    # (alors que lu dans le mauvais sens on saute d'un mois à chaque ligne).
+    # En cas d'égalité, min() garde le premier, donc le format français.
+    def ecart_median(dates: pd.Series) -> pd.Timedelta:
+        return dates.dropna().diff().abs().median()
+
+    meilleur = min(candidats, key=lambda f: ecart_median(candidats[f]))
+    resultat[remplies] = candidats[meilleur]
+    return resultat
 
 
 # ---------------------------------------------------------------------------
@@ -170,7 +256,8 @@ def load_bloomberg_csv(path: str | Path) -> pd.DataFrame:
     ------
     pd.DataFrame avec un DatetimeIndex trié (nommé "date"), sans doublon,
     et une seule colonne float "px_last". Les lignes sans prix (jours fériés,
-    #N/A...) sont supprimées.
+    #N/A...) sont supprimées. S'il y a des valeurs qu'on n'arrive pas à lire
+    (ni vides ni #N/A), elles sont aussi supprimées mais avec un warning.
 
     Exceptions
     ----------
@@ -200,26 +287,45 @@ def load_bloomberg_csv(path: str | Path) -> pd.DataFrame:
     if i_prix_possibles:
         i_prix = i_prix_possibles[0]
     else:
-        # pas de nom reconnu : si il y a juste 1 autre colonne non vide, c'est le prix
+        # pas de nom reconnu : s'il y a juste 1 autre colonne avec un titre, on
+        # suppose que c'est le prix ("nan"/"none" = case d'en-tête vide venant d'Excel)
         autres = [i for i, c in enumerate(noms) if i != i_date and c not in ("", "nan", "none")]
         if len(autres) != 1:
             raise ValueError(f"Colonne PX_LAST introuvable dans {path.name} (colonnes : {noms})")
         i_prix = autres[0]
 
     # 3) conversion des types
-    dates = _vers_dates(df.iloc[:, i_date])
-    prix = df.iloc[:, i_prix].map(_vers_float).astype(float)
+    dates_brutes = df.iloc[:, i_date]
+    prix_bruts = df.iloc[:, i_prix]
+    dates = _vers_dates(dates_brutes)
+    prix = prix_bruts.map(_vers_float).astype(float)
 
-    propre = pd.DataFrame({"px_last": prix.to_numpy()}, index=pd.DatetimeIndex(dates, name="date"))
+    # 4) on prévient si des valeurs ont été jetées alors qu'elles n'étaient pas
+    # vides ni #N/A : ça veut dire un format qu'on ne gère pas, et sans ce warning
+    # on aurait des trous dans la série sans le savoir
+    prix_illisibles = prix.isna() & ~prix_bruts.map(_est_manquant)
+    dates_illisibles = dates.isna() & ~dates_brutes.map(_est_manquant)
+    for quoi, masque, bruts in (("prix", prix_illisibles, prix_bruts), ("date", dates_illisibles, dates_brutes)):
+        if masque.any():
+            warnings.warn(
+                f"{path.name} : {int(masque.sum())} {quoi}(s) illisible(s) ignoré(s), "
+                f"par exemple {bruts[masque].iloc[0]!r}"
+            )
 
-    # 4) nettoyage : pas de date, pas de prix -> on enlève
+    # .to_numpy() obligatoire : sinon pandas essaie d'aligner sur l'ancien index
+    # (les numéros de ligne 3, 4, 5...) et on se retrouve avec que des NaN
+    propre = pd.DataFrame({"px_last": prix.to_numpy()}, index=pd.DatetimeIndex(dates.to_numpy(), name="date"))
+
+    # 5) nettoyage : pas de date, pas de prix -> on enlève
     propre = propre[propre.index.notna()]
     propre = propre.dropna(subset=["px_last"])
 
-    # 5) tri + doublons. Si une date apparaît 2 fois on garde la dernière ligne
-    # (en général c'est une correction ou un recollement de deux exports)
-    propre = propre.sort_index()
+    # 6) doublons PUIS tri. Si une date apparaît 2 fois on garde la dernière ligne
+    # du fichier (en général c'est une correction ou un recollement de deux exports).
+    # Il faut enlever les doublons AVANT de trier : le tri par défaut de pandas
+    # n'est pas "stable", donc après le tri on ne sait plus quelle ligne était la dernière.
     propre = propre[~propre.index.duplicated(keep="last")]
+    propre = propre.sort_index(kind="stable")
 
     if propre.empty:
         raise ValueError(f"Aucune donnée exploitable dans {path.name}")
@@ -243,7 +349,7 @@ def compute_returns(prices: pd.Series | pd.DataFrame, kind: str = "log") -> pd.S
             prices = prices.iloc[:, 0]
         else:
             raise ValueError("DataFrame avec plusieurs colonnes : passer directement la Series des prix")
-    prices = pd.Series(prices, dtype=float)
+    prices = pd.Series(prices, dtype=float)   # on force en float (si on reçoit une liste ou des entiers)
 
     if kind == "log":
         # le log n'existe pas pour un prix <= 0, on préfère planter avec un message clair

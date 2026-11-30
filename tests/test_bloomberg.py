@@ -237,3 +237,117 @@ def test_script_prepare_data(tmp_path):
     assert np.isnan(table["r"].iloc[0])                       # pas de rendement le 1er jour
     assert table["r"].iloc[1] == pytest.approx(np.log(101 / 100))
     assert (out / "summary.csv").exists()
+
+
+def test_script_meme_nom_deux_extensions(tmp_path):
+    # cac.csv et cac.xlsx dans raw/ : avant, le 2e écrasait le 1er dans processed/
+    import importlib.util
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parents[1] / "scripts" / "prepare_data.py"
+    spec = importlib.util.spec_from_file_location("prepare_data", script)
+    prepare_data = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(prepare_data)
+
+    raw, out = tmp_path / "raw", tmp_path / "processed"
+    raw.mkdir()
+    (raw / "cac.csv").write_text("Date,PX_LAST\n2024-01-02,100\n2024-01-03,101\n", encoding="utf-8")
+    pd.DataFrame([["Date", "PX_LAST"], [pd.Timestamp("2024-01-02"), 50], [pd.Timestamp("2024-01-03"), 51]]).to_excel(
+        raw / "cac.xlsx", header=False, index=False
+    )
+    prepare_data.main(["--raw", str(raw), "--out", str(out)])
+    assert (out / "cac_csv.csv").exists()
+    assert (out / "cac_xlsx.csv").exists()
+
+
+# ---------------------------------------------------------------------------
+# tests ajoutés après la relecture du code (un test par bug trouvé)
+# ---------------------------------------------------------------------------
+
+def test_dates_americaines(tmp_path):
+    # export d'un PC en anglais : mois/jour/année. Avant, "12/02/2024" devenait
+    # le 12 février alors que c'est le 2 décembre (dates mélangées sans erreur)
+    contenu = "Date,PX_LAST\n11/29/2024,100\n12/02/2024,101\n12/03/2024,102\n12/04/2024,103\n"
+    df = load_bloomberg_csv(ecrire(tmp_path, "us.csv", contenu))
+    assert df.index.tolist() == [pd.Timestamp(d) for d in ["2024-11-29", "2024-12-02", "2024-12-03", "2024-12-04"]]
+    assert df["px_last"].tolist() == [100.0, 101.0, 102.0, 103.0]
+
+
+def test_dates_ambigues(tmp_path):
+    # 01/02, 01/03, 01/04 se lisent dans les deux sens. Comme ce sont des données
+    # journalières, on doit choisir le sens où les dates se suivent jour après jour
+    # (ici le format US : 2, 3, 4 janvier) et pas 1er février, 1er mars, 1er avril
+    contenu = "Date,PX_LAST\n01/02/2024,100\n01/03/2024,101\n01/04/2024,102\n"
+    df = load_bloomberg_csv(ecrire(tmp_path, "ambigu.csv", contenu))
+    assert df.index[0] == pd.Timestamp("2024-01-02")
+    assert df.index[-1] == pd.Timestamp("2024-01-04")
+
+
+def test_espace_fine_insecable(tmp_path):
+    # Windows 11 en français met une espace fine insécable ( ) entre les milliers.
+    # Avant, les prix >= 1000 disparaissaient sans prévenir
+    contenu = "Date;PX_LAST\n02/01/2024;998,50\n03/01/2024;1 001,20\n04/01/2024;1 003,00\n"
+    df = load_bloomberg_csv(ecrire(tmp_path, "nnbsp.csv", contenu))
+    assert df["px_last"].tolist() == pytest.approx([998.50, 1001.20, 1003.00])
+
+
+def test_beaucoup_de_doublons(tmp_path):
+    # 2 exports recollés : 28 jours puis les mêmes 28 jours corrigés.
+    # On doit garder la 2e version partout (le test d'avant n'avait que 5 lignes
+    # et ne voyait pas que le tri mélangeait les doublons)
+    jours = pd.date_range("2024-02-01", periods=28, freq="D")
+    lignes = [f"{d.date()},{i + 1}" for i, d in enumerate(jours)]
+    lignes += [f"{d.date()},{1000 + i + 1}" for i, d in enumerate(jours)]
+    df = load_bloomberg_csv(ecrire(tmp_path, "dups.csv", "Date,PX_LAST\n" + "\n".join(lignes) + "\n"))
+    assert len(df) == 28
+    assert df["px_last"].tolist() == [1000.0 + i + 1 for i in range(28)]
+
+
+def test_point_virgule_dans_un_titre(tmp_path):
+    # fichier en "," avec un ";" dans une ligne d'info Bloomberg au-dessus du tableau
+    contenu = "Security,CAC Index\nFields: PX_LAST; PX_VOLUME\nDate,PX_LAST\n2024-01-02,7500.5\n2024-01-03,7510.25\n"
+    df = load_bloomberg_csv(ecrire(tmp_path, "titre.csv", contenu))
+    assert df["px_last"].tolist() == pytest.approx([7500.5, 7510.25])
+
+
+def test_warning_si_valeur_illisible(tmp_path):
+    # une valeur bizarre (ni vide ni #N/A) est jetée, mais on doit être prévenu
+    contenu = "Date,PX_LAST\n2024-01-02,100\n2024-01-03,abc\n2024-01-04,102\n"
+    with pytest.warns(UserWarning, match="illisible"):
+        df = load_bloomberg_csv(ecrire(tmp_path, "bizarre.csv", contenu))
+    assert len(df) == 2
+
+
+def test_pas_de_warning_pour_les_na(tmp_path):
+    # par contre les #N/A normaux (jours fériés) ne doivent pas déclencher de warning
+    import warnings
+
+    contenu = "Date,PX_LAST\n2024-01-02,100\n2024-01-03,#N/A N/A\n2024-01-04,102\n"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")   # un warning ferait échouer le test
+        load_bloomberg_csv(ecrire(tmp_path, "na_ok.csv", contenu))
+
+
+def test_xlsx_numeros_de_serie_et_note(tmp_path):
+    # Excel : un mélange d'objets date et de numéros de série (45295 = 2024-01-04),
+    # plus une note en bas de la feuille qui ne doit rien casser
+    f = tmp_path / "serie.xlsx"
+    pd.DataFrame(
+        [
+            ["Date", "PX_LAST"],
+            [pd.Timestamp("2024-01-02"), 100],
+            [pd.Timestamp("2024-01-03"), 101],
+            [45295, 102],
+            ["Source : Bloomberg", None],
+        ]
+    ).to_excel(f, header=False, index=False)
+    with pytest.warns(UserWarning):   # la note "Source : Bloomberg" est signalée
+        df = load_bloomberg_csv(f)
+    assert df.index.tolist() == [pd.Timestamp(d) for d in ["2024-01-02", "2024-01-03", "2024-01-04"]]
+
+
+def test_csv_utf16(tmp_path):
+    # Excel "Enregistrer sous > Texte Unicode" : UTF-16 avec tabulations
+    f = tmp_path / "unicode.txt"
+    f.write_text("Date\tPX_LAST\n02/01/2024\t100,5\n03/01/2024\t101,5\n", encoding="utf-16")
+    assert load_bloomberg_csv(f)["px_last"].tolist() == pytest.approx([100.5, 101.5])
