@@ -1,0 +1,10 @@
+# dépendances du projet (même chose que dans pyproject.toml)
+# installation : pip install -r requirements.txt
+numpy
+pandas
+scipy
+matplotlib
+statsmodels
+openpyxl
+pytest
+python-docx
