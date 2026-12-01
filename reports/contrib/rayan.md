@@ -9,8 +9,8 @@ Période : du 7 novembre au 1er décembre 2026. Partie : estimateurs de comparai
 - Module `pi2.estimators.benchmarks` : R/S classique, R/S modifié de Lo, GPH et DFA, plus le test de Lo et l'écart-type de GPH.
 - Script `scripts/compare_estimators.py` : biais et RMSE sur fBm simulé, puis H des rendements, |r| et r² avec un test de permutation.
 - Sur simulation, DFA a le plus petit RMSE sauf à H = 0,8 ; GPH est presque sans biais mais très dispersé ; R/S et Lo sont nettement biaisés.
-- Non fait : application aux séries Bloomberg, comparaison avec les variations discrètes (pas encore disponibles), ondelettes.
-- La simulation utilisée est une solution de secours (Cholesky), à relancer avec le module Wood-Chan.
+- Données réelles : en attendant Bloomberg, appliqué à 5 séries journalières gratuites (Yahoo Finance, 10 ans). Rendements : H proche de 0,5 ; |r| et r² : H entre 0,62 et 0,94, significatif presque partout.
+- Non fait : comparaison avec les variations discrètes (pas encore disponibles), ondelettes, données Bloomberg (prochaine réunion). Simulation de secours (Cholesky) en attendant le Wood-Chan d'Alexis.
 
 ## 2. Tableau des tâches
 
@@ -78,11 +78,30 @@ Biais / RMSE pour N = 2000 :
 - R/S : surestime H = 0,2 et 0,5 (biais de petit échantillon).
 - R/S Lo : avec le q automatique, H est ramené vers le centre (0,60 à 0,62 au lieu de 0,8). La correction absorbe une partie de la mémoire longue.
 
-**Question clé (H des rendements, de |r| et de r²) : pas encore de réponse.** Aucune série Bloomberg n'était disponible. Aucune conclusion sur la mémoire longue de la volatilité ne peut être tirée à ce stade.
+### Données journalières (gratuites, en attendant Bloomberg)
+
+**Attention : ce ne sont pas des données Bloomberg.** On n'a pas encore pu faire l'export, donc on a décidé en équipe d'utiliser en attendant des données gratuites Yahoo Finance (prix de clôture ajusté, du 01/12/2016 au 01/12/2026, environ 2 500 jours par série, téléchargées avec `scripts/download_free_data.py`). Séries : S&P 500, CAC 40, Euro Stoxx 50, Apple, LVMH. On refera l'analyse sur Bloomberg pour la prochaine réunion.
+
+Fichiers : `reports/comparaison_donnees.csv` et `reports/figures/rayan_comparaison_donnees.png`. Test de permutation avec 200 mélanges ; « significatif » = p-valeur < 0,05 (H plus grand que sans dépendance).
+
+| Méthode | H sur r | H sur \|r\| | H sur r² |
+|---|---|---|---|
+| R/S | 0,55 à 0,56 | 0,71 à 0,83 | 0,67 à 0,78 |
+| R/S Lo | 0,55 à 0,57 | 0,66 à 0,69 | 0,62 à 0,66 |
+| GPH | 0,26 à 0,62 | 0,78 à 0,91 | 0,62 à 0,73 |
+| DFA | 0,45 à 0,49 | 0,73 à 0,94 | 0,70 à 0,84 |
+| **Significatif** | **0 cas sur 20** | **20 cas sur 20** | **18 cas sur 20** |
+
+Test de Lo sur toute la série (seuil 5 %) : rejet de l'absence de mémoire longue pour |r| sur les 5 séries, pour r² sur 4 séries (pas le S&P 500), et jamais pour les rendements.
+
+**Question clé :**
+- Rendements : oui, H est proche de 0,5. Les écarts (R/S un peu au-dessus de 0,5, DFA un peu en dessous) restent dans l'intervalle « sans dépendance » : ils viennent du biais des méthodes, pas des données. GPH varie beaucoup (0,26 à 0,62) car il est très dispersé ; la valeur de 0,26 sur le S&P 500 est juste sous l'intervalle (0,27 à 0,71) mais aucune autre méthode ne la confirme.
+- |r| et r² : oui, H est nettement au-dessus de 0,5 pour toutes les méthodes, et presque toujours significatif. C'est ce que dit Cont : pas de mémoire dans les signes des rendements, mais une dépendance forte et persistante dans la volatilité (regroupement de volatilité).
+- Ça ne suffit pas pour parler de vraie mémoire LONGUE : le test de permutation détecte aussi une dépendance courte mais très persistante (voir les limites).
 
 ## 5. Difficultés et limites
 
-- Données réelles : la partie Bloomberg a seulement été testée sur une série synthétique au format d'export, avec le chargeur de la branche `feat/jennifer-data`.
+- Données réelles : seulement des données gratuites Yahoo pour l'instant, pas Bloomberg. Les résultats peuvent un peu changer avec Bloomberg (prix non ajustés, autres séries).
 - Sur cette série synthétique (volatilité AR(1) de coefficient 0,98, donc à mémoire courte mais très persistante), |r| et r² donnent un H de 0,76 à 1,04 et le test de Lo rejette. Un H élevé sur données journalières ne prouve donc pas à lui seul une mémoire longue.
 - Le test de permutation détecte toute dépendance, courte ou longue : il ne les distingue pas.
 - Queues lourdes : l'estimation sur r² est la plus fragile (moments d'ordre élevé).
@@ -93,7 +112,7 @@ Biais / RMSE pour N = 2000 :
 ## 6. Prochaines étapes
 
 1. Relancer la comparaison une fois la simulation, le Monte Carlo et les variations discrètes fusionnés.
-2. Exécuter le script sur les exports Bloomberg et répondre à la question clé.
+2. Refaire l'analyse sur les exports Bloomberg (prochaine réunion) et comparer avec les résultats Yahoo.
 3. Étudier la sensibilité à `power` (GPH), à q (Lo) et aux tailles de blocs.
 4. Ajouter l'estimateur par ondelettes d'Abry-Veitch (bibliothèque `pywt`).
 5. Faire la revue de code croisée.
