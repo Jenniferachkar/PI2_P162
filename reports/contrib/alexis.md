@@ -7,7 +7,7 @@ Modules : `src/pi2/fbm/simulation.py`, `src/pi2/analysis/montecarlo.py`, `script
 
 - Simulation **exacte** du fBm par Wood-Chan (plongement circulant + FFT, O(n log n)), avec contrôle des valeurs propres et erreur claire si la matrice circulante n'est pas positive.
 - Fonction `monte_carlo` (contrat d'interface) : biais, écart-type, RMSE et écart-type asymptotique pour n'importe quel estimateur x -> H ou x -> (H, C).
-- Variance asymptotique σ² des estimateurs 1 (a1) et 2 (a2) : on retrouve 0,68 / 0,56 / 0,50 de Coeurjolly pour a1 à H = 0,1 / 0,3 / 0,5, mais **pas 0,79 à H = 0,7** (voir §3.3) ; σ² = 0,75 pour a2 à H = 0,5.
+- Variance asymptotique σ² des estimateurs 1 (a1) et 2 (a2) : on retrouve 0,68 / 0,56 / 0,50 de Coeurjolly pour a1 à H = 0,1 / 0,3 / 0,5, et le 0,79 de Coeurjolly à H = 0,7 s'explique par une somme coupée à |i| ≤ 50 (voir §3.3) ; σ² = 0,75 pour a2 à H = 0,5.
 - Validation (N = 500, 2000, 5000 ; 200 répétitions ; 1 min 08 s) : les 4 estimateurs sont sans biais visible, et l'écart-type empirique des estimateurs 1 et 2 vaut 0,93 à 1,05 fois la valeur théorique (après une correction à N fini que j'ai ajoutée pour a2).
 - **Limite importante :** le module de Mathias n'est pas encore sur `main` ; les chiffres viennent d'une implémentation de secours des estimateurs 1 à 4 dans mon script, à relancer dès que son module est fusionné.
 
@@ -73,7 +73,9 @@ Le facteur C² N^(−2H) se simplifie dans ρ.
 
 Tableau complet (H de 0,05 à 0,95) : `reports/sigma2_asymptotique.csv`, figure `reports/figures/alexis_sigma2.png`. Pour a2, σ² décroît de 0,95 (H = 0,05) à 0,58 (H = 0,95) et reste fini pour tout H.
 
-**Écart avec la valeur 0,79 à H = 0,7.** Avec la formule donnée, je trouve 0,866 (L = 1000) et 0,964 (limite), pas 0,79. Hypothèse (non vérifiée) : 0,79 correspondrait à une somme tronquée plus tôt (L ≈ 100 donne 0,81) ou à la variance à N fini Σ_{|i|<N}(1 − |i|/N)ρ(i)². Indice en ce sens : en Monte Carlo à N = 5000 l'écart-type empirique vaut 0,93 fois celui calculé avec 0,866, soit une variance « effective » d'environ 0,74. **À vérifier dans l'article / avec le tuteur.**
+**Écart avec la valeur 0,79 à H = 0,7.** Avec la formule donnée, je trouve 0,866 (L = 1000) et 0,964 (limite), pas 0,79. Hypothèse de départ : 0,79 correspondrait à une somme tronquée plus tôt.
+
+*Vérifié à la relecture (Jennifer) dans l'article :* la Table 1 de Coeurjolly (2000, p. 18) donne 0,6820765 / 0,5625909 / 0,5 / 0,7854074. En coupant la somme à |i| ≤ 50, on retrouve exactement ces quatre valeurs (aux 7 décimales). C'est d'ailleurs le choix fait dans son code R (`seuil <- 50`, p. 48). Donc le 0,79 n'est pas la vraie valeur limite : pour H ≤ 0,5 la troncature ne change rien, mais pour H = 0,7 la série converge si lentement que couper à 50 sous-estime σ². Nos valeurs (0,866 avec L = 1000, environ 0,96 à la limite) sont correctes. On peut le signaler au tuteur.
 
 **Correction à N fini (pour a2).** L'estimateur résout log S_N = log c(H) − 2H log N avec c(H) = π^a_H(0). Par la méthode delta, la pente exacte en H est 2 log N − c′(H)/c(H), pas 2 log N. Pour a1, c = 1 et rien ne change. Pour a2, c(H) = 4 − 4^H : à N = 500 la correction réduit l'écart-type de 4 % (H = 0,1) à 26 % (H = 0,8). Elle disparaît quand N → ∞ mais très lentement (en 1/log N). Option `asym_std(..., correction_n_fini=True)`.
 
@@ -127,7 +129,7 @@ Tests : `pytest` passe (142 tests, dont 42 dans `test_simulation.py` et 29 dans 
 ## 5. Difficultés et limites
 
 - **Module de Mathias pas encore fusionné** : les résultats viennent de l'implémentation de secours. Ils devront être relancés avec son module (aucune modification nécessaire, le script bascule tout seul) et comparés.
-- **Écart avec la valeur 0,79 de Coeurjolly** pour a1 à H = 0,7 (§3.3), pas encore expliqué avec certitude.
+- Pour a1 à H = 0,7, la valeur limite de σ² (environ 0,96) n'est atteinte que très lentement : à N fini, l'écart-type « asymptotique » est donc moins fiable qu'aux petits H (le 0,79 de Coeurjolly vient d'une somme coupée à |i| ≤ 50, voir §3.3).
 - a1 n'a pas de loi limite gaussienne pour H ≥ 3/4 : le tableau n'a pas d'écart-type asymptotique dans ce cas.
 - L'écart-type asymptotique n'est calculé que pour les estimateurs 1 et 2 ; pour 3 et 4, la variance asymptotique (en 1/N) n'est pas encore codée.
 - 200 répétitions donnent l'écart-type à environ ±5 % près : c'est suffisant pour valider, pas pour départager des estimateurs proches.
@@ -136,7 +138,7 @@ Tests : `pytest` passe (142 tests, dont 42 dans `test_simulation.py` et 29 dans 
 ## 6. Prochaines étapes
 
 - Relancer `run_validation.py` avec les estimateurs de Mathias dès la fusion et comparer avec l'implémentation de secours.
-- Vérifier la valeur 0,79 dans Coeurjolly (2000) et en parler au tuteur.
+- Présenter au tuteur l'explication du 0,79 (somme coupée à 50 dans l'article) et lui demander quelle valeur il préfère qu'on utilise.
 - Coder la variance asymptotique des estimateurs 3 et 4, et passer à 1000 répétitions pour les figures finales.
 - Figures finales et ma partie du compte rendu n°3 (planning S5-S6).
 

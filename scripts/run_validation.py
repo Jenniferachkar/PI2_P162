@@ -34,6 +34,12 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy import optimize, stats  # noqa: E402
 
+# comme dans les autres scripts : on ajoute src/ au chemin pour que ça marche
+# aussi sans "pip install -e ." (ajouté à la relecture, Jennifer)
+import sys  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 import pi2.estimators.discrete_variations as vd  # noqa: E402
 from pi2.analysis.montecarlo import (  # noqa: E402
     asym_std,
