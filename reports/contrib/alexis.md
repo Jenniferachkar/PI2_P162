@@ -18,9 +18,9 @@ Modules : `src/pi2/fbm/simulation.py`, `src/pi2/analysis/montecarlo.py`, `script
 | Date | Tâche | Détail | Heures | Preuve (commit ou PR) |
 |---|---|---|---|---|
 | S1 (07-13/11) | Bibliographie et prise en main | Coeurjolly (2000) §3 (Wood-Chan) et §4.5.2 (variations discrètes), Wood et Chan (1994), contrat d'interface | 10 | — |
-| S2 (14-20/11) | Simulation du fBm | `simulate_fbm` (Wood-Chan), contrôle des valeurs propres, tests de variance, d'autocorrélation et de reproductibilité | 10 | `d9fec24` |
-| S3 (21-27/11) | Monte Carlo et variance asymptotique | `monte_carlo`, `simulate_estimates`, `summarize`, σ² pour a1/a2, troncature et correction de queue, tests | 8 | `db269d4` |
-| S4 (28/11-01/12) | Validation et compte rendu | `scripts/run_validation.py`, correction N fini, figures, CSV, ce compte rendu | 7 | `6ae0820`, `717b645`, `0bb6bc1`, PR #4 |
+| S2 (14-20/11) | Simulation du fBm | `simulate_fbm` (Wood-Chan), contrôle des valeurs propres, tests de variance, d'autocorrélation et de reproductibilité | 10 | `426f3fc` |
+| S3 (21-27/11) | Monte Carlo et variance asymptotique | `monte_carlo`, `simulate_estimates`, `summarize`, σ² pour a1/a2, troncature et correction de queue, tests | 8 | `3fba3dc` |
+| S4 (28/11-01/12) | Validation et compte rendu | `scripts/run_validation.py`, correction N fini, figures, CSV, ce compte rendu | 7 | `61d1d0d`, `fcb4e2c`, `7094df5`, PR #4 |
 
 ## 3. Explication détaillée
 

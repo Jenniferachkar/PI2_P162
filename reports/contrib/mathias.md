@@ -15,12 +15,12 @@ Modules : `src/pi2/estimators/discrete_variations.py`, `tests/test_discrete_vari
 
 | Date | Tâche | Détail | Heures | Preuve (commit ou PR) |
 |---|---|---|---|---|
-| 01/12/2026 | Spécification des formules | S_N, π(0), dilatation | 4 (budget) | `5703462`, PR #5 |
-| 01/12/2026 | Filtres, S_N, π(0) | `s_n`, `pi0` | 6 (budget) | `5703462`, PR #5 |
-| 01/12/2026 | Estimateurs 1 et 2 | `estimate_H_known_scale` | 6 (budget) | `5703462`, PR #5 |
-| 01/12/2026 | Estimateurs 3 et 4 | `estimate_H_C`, version pondérée | 8 (budget) | `5703462`, PR #5 |
-| 01/12/2026 | Tests unitaires et docstrings | `tests/test_discrete_variations.py` | 4 (budget) | `5c03e44`, PR #5 |
-| 01/12/2026 | Rédaction de la partie du compte rendu | `reports/contrib/mathias.md` | 4 (budget) | `c53a139`, PR #5 |
+| 01/12/2026 | Spécification des formules | S_N, π(0), dilatation | 4 (budget) | `6d62d61`, PR #5 |
+| 01/12/2026 | Filtres, S_N, π(0) | `s_n`, `pi0` | 6 (budget) | `6d62d61`, PR #5 |
+| 01/12/2026 | Estimateurs 1 et 2 | `estimate_H_known_scale` | 6 (budget) | `6d62d61`, PR #5 |
+| 01/12/2026 | Estimateurs 3 et 4 | `estimate_H_C`, version pondérée | 8 (budget) | `6d62d61`, PR #5 |
+| 01/12/2026 | Tests unitaires et docstrings | `tests/test_discrete_variations.py` | 4 (budget) | `aefcb49`, PR #5 |
+| 01/12/2026 | Rédaction de la partie du compte rendu | `reports/contrib/mathias.md` | 4 (budget) | `00c5424`, PR #5 |
 | À venir | Revue de code croisée | pas encore faite | 3 (budget) | aucune à ce jour |
 | | **Total budgété** | | **35** | |
 

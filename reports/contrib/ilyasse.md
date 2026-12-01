@@ -12,12 +12,12 @@ Heures de la grille prévisionnelle de l'équipe, à confirmer par Ilyasse.
 
 | Date (période prévue) | Tâche | Détail | Heures prévues | Preuve (commit ou PR) |
 |---|---|---|---:|---|
-| 07–20/11 | ACF/PACF | Calcul numérique | 7 | commit `194d80b`, PR #6 |
-| 07–20/11 | Bandes et Ljung-Box | Inférence | 5 | commit `194d80b`, PR #6 |
-| 14–27/11 | Application aux données | Script ; appliqué aux données gratuites Yahoo, Bloomberg en attente | 8 | commit `194d80b`, PR #6 |
-| 21–27/11 | Figures | Interprétation | 5 | commit `194d80b`, PR #6 |
-| 07–20/11 | Tests | Comparaison statsmodels | 3 | commit `194d80b`, PR #6 |
-| 21/11–01/12 | Compte rendu | Méthodes et résultats | 5 | commit `194d80b`, PR #6 |
+| 07–20/11 | ACF/PACF | Calcul numérique | 7 | commit `87a51e4`, PR #6 |
+| 07–20/11 | Bandes et Ljung-Box | Inférence | 5 | commit `87a51e4`, PR #6 |
+| 14–27/11 | Application aux données | Script ; appliqué aux données gratuites Yahoo, Bloomberg en attente | 8 | commit `87a51e4`, PR #6 |
+| 21–27/11 | Figures | Interprétation | 5 | commit `87a51e4`, PR #6 |
+| 07–20/11 | Tests | Comparaison statsmodels | 3 | commit `87a51e4`, PR #6 |
+| 21/11–01/12 | Compte rendu | Méthodes et résultats | 5 | commit `87a51e4`, PR #6 |
 | 28/11–01/12 | Revue croisée | À confirmer | 2 | À compléter |
 
 ## 3. Explication détaillée

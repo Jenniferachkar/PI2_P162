@@ -15,18 +15,18 @@ Période : du 7 novembre au 1er décembre 2026. Rôle : socle du dépôt, donné
 
 ## 2. Tableau des tâches
 
-Le dépôt a été mis en ligne le 30/11, donc tous les commits sont datés du 30/11. [À VÉRIFIER : expliquer ici, honnêtement, ce qui a été fait avant le 30/11 et avec quelle preuve (messages Teams, premier compte rendu, séance Bloomberg...). Les commits ne prouvent que le travail du 30/11.]
+Le dépôt a été mis en ligne le 30/11 : le travail fait avant, en local, y a été versé ce jour-là. Pour ces commits, la date d'auteur indique quand le travail a été fait (squelette et planning : semaine du 14/11 ; chargeur et prepare_data : semaine du 21/11) et la date de commit quand il a été mis sur git (30/11). [À VÉRIFIER : expliquer ici, honnêtement, ce qui a été fait avant le 30/11 et avec quelle preuve (messages Teams, premier compte rendu, séance Bloomberg...). Les commits ne prouvent que le travail du 30/11.]
 
 | Date | Tâche | Détail | Heures | Preuve (commit ou PR) |
 |---|---|---|---|---|
-| [À VÉRIFIER] | Création du dépôt privé, README, conventions, accès tuteur | Arborescence, stubs du contrat, pyproject, .gitignore (données exclues), test du contrat | 3 | commit du 30/11 `7ae53f2` |
-| [À VÉRIFIER] | Données journalières | Export Bloomberg pas encore fait ; en attendant, script de téléchargement de données gratuites Yahoo au format Bloomberg (5 séries, 10 ans) | 3 | commit `e5bf27e` (les données elles-mêmes ne vont pas dans git) |
-| [À VÉRIFIER] | Module data : chargeur, rendements, proxys de volatilité | `load_bloomberg_csv`, `compute_returns`, `volatility_proxies`, `prepare_data.py` | 9 | commits du 30/11 `61a2168`, `30d1798`, `64def2a`, `df6eece`, `81a08e1` |
+| [À VÉRIFIER] | Création du dépôt privé, README, conventions, accès tuteur | Arborescence, stubs du contrat, pyproject, .gitignore (données exclues), test du contrat | 3 | commit du 30/11 `15a4e7b` |
+| [À VÉRIFIER] | Données journalières | Export Bloomberg pas encore fait ; en attendant, script de téléchargement de données gratuites Yahoo au format Bloomberg (5 séries, 10 ans) | 3 | commit `5f88318` (les données elles-mêmes ne vont pas dans git) |
+| [À VÉRIFIER] | Module data : chargeur, rendements, proxys de volatilité | `load_bloomberg_csv`, `compute_returns`, `volatility_proxies`, `prepare_data.py` | 9 | commits du 30/11 `d437e94`, `7b009b5`, `ba2ce1d`, `e0e6bdc`, `b2aea42` |
 | [À VÉRIFIER] | Tests du module data | 26 tests sur des fichiers synthétiques | 3 | mêmes commits |
-| [À VÉRIFIER] | Coordination, planning, risques, chat Teams | `reports/planning.md`, messages sur le chat Teams | 4 | commit du 30/11 `e3f77b5` |
-| [À VÉRIFIER] | Revue des PR et intégration | Relecture des branches de Rayan, Alexis, Mathias et Ilyasse (tests, calculs, scripts relancés sur les données), corrections, intégration sur `main` | 4 | PR #3 à #6, commits `f4cfb76`, `3262ab4`, `6ab44ed`, `78cfb8b`, `1960014`, `afbed75`, `0446fd6` |
-| [À VÉRIFIER] | Assemblage et rédaction du compte rendu final | `reports/CR_2026-12-02.md`, script d'export Word | 6 | commits du 30/11 `36c763d`, `f865fff` |
-| [À VÉRIFIER] | Mise à jour du compte rendu existant | Nouvelle mise en page, tableau de répartition, certification Bloomberg [À VÉRIFIER : intitulé] | 3 | commit du 30/11 `f865fff` |
+| [À VÉRIFIER] | Coordination, planning, risques, chat Teams | `reports/planning.md`, messages sur le chat Teams | 4 | commit du 30/11 `eb09a62` |
+| [À VÉRIFIER] | Revue des PR et intégration | Relecture des branches de Rayan, Alexis, Mathias et Ilyasse (tests, calculs, scripts relancés sur les données), corrections, intégration sur `main` | 4 | PR #3 à #6, commits `ff97a28`, `ff4634e`, `92115b5`, `73b8dee`, `4644b77`, `c582ab3`, `fc96291` |
+| [À VÉRIFIER] | Assemblage et rédaction du compte rendu final | `reports/CR_2026-12-02.md`, script d'export Word | 6 | commits du 30/11 `497b7e9`, `bc0fee1` |
+| [À VÉRIFIER] | Mise à jour du compte rendu existant | Nouvelle mise en page, tableau de répartition, certification Bloomberg [À VÉRIFIER : intitulé] | 3 | commit du 30/11 `bc0fee1` |
 | | **Total** | | **35** | |
 
 ## 3. Explication détaillée
@@ -59,8 +59,8 @@ Le résultat est toujours le même : un `DataFrame` indexé par date (trié, san
 **Les dates, la partie la plus délicate.** On essaie dans l'ordre : objets date d'Excel, numéros de série Excel (seulement entre 20000 et 80000, soit 1954-2119), format ISO, puis les formats « à slash ». Pour ces derniers, chaque format (jour/mois, mois/jour...) est testé de façon stricte sur toute la colonne. Si plusieurs formats marchent (par exemple 01/02/2024, 01/03/2024... se lisent dans les deux sens), on garde celui où les dates se suivent de plus près : ce sont des données journalières, l'écart médian doit être d'environ 1 jour, alors que lu dans le mauvais sens on sauterait d'un mois à chaque ligne.
 
 **Bugs trouvés grâce aux tests et à la relecture.**
-- Dans un fichier Excel, les dates arrivent comme objets `datetime`. Une fois passées en texte (« 2024-01-03 00:00:00 »), elles étaient lues jour d'abord, donc comme le 1er mars (commit `30d1798`).
-- Ma première version utilisait `dayfirst=True`. Pandas l'applique case par case : sur un fichier américain, 11/29 était bien lu (pas de mois 29) mais 12/02 devenait le 12 février. Les dates étaient mélangées sans aucune erreur (commit `df6eece`).
+- Dans un fichier Excel, les dates arrivent comme objets `datetime`. Une fois passées en texte (« 2024-01-03 00:00:00 »), elles étaient lues jour d'abord, donc comme le 1er mars (commit `7b009b5`).
+- Ma première version utilisait `dayfirst=True`. Pandas l'applique case par case : sur un fichier américain, 11/29 était bien lu (pas de mois 29) mais 12/02 devenait le 12 février. Les dates étaient mélangées sans aucune erreur (commit `e0e6bdc`).
 - Je triais avant d'enlever les doublons. Comme le tri de pandas n'est pas « stable », la ligne gardée était au hasard dès qu'il y avait beaucoup de doublons. Mon test n'avait que 5 lignes, donc il ne le voyait pas ; il y a maintenant un test à 28 doublons.
 - L'espace fine insécable (U+202F), que Windows 11 en français met entre les milliers, n'était pas enlevée : les prix au-dessus de 1000 disparaissaient.
 
