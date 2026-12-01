@@ -1,4 +1,8 @@
-"""Compare les estimateurs de H : sur du fBm simulé, puis sur les séries Bloomberg.
+"""Compare les estimateurs de H : sur du fBm simulé, puis sur les séries journalières de data/raw/.
+
+En attendant l'export Bloomberg, data/raw/ contient des données GRATUITES Yahoo
+Finance (fichiers *_yahoo.csv, créés par scripts/download_free_data.py). Le nom
+du fichier se retrouve dans la colonne "serie", donc on voit toujours la source.
 
 Utilisation (depuis la racine du dépôt) :
     python scripts/compare_estimators.py
@@ -61,10 +65,20 @@ STYLES_H = {0.2: ("#84b9f3", "o"), 0.5: ("#257de0", "s"), 0.8: ("#0f4a96", "^")}
 # ---------------------------------------------------------------------------
 
 def _est_disponible(fonction: Callable, *args) -> bool:
-    """False tant que la fonction est un stub (NotImplementedError)."""
+    """False tant que la fonction est un stub (NotImplementedError).
+
+    On attrape aussi les autres erreurs : quand le module d'un collègue arrive,
+    une erreur sur l'essai (série trop courte, warning transformé en erreur...)
+    ne doit pas faire planter toute la comparaison. On l'écrit à l'écran et on
+    saute la méthode.
+    """
     try:
         fonction(*args)
     except NotImplementedError:
+        return False
+    except Exception as erreur:  # noqa: BLE001 (on veut vraiment tout attraper ici)
+        nom = getattr(fonction, "__name__", getattr(getattr(fonction, "func", None), "__name__", "?"))
+        print(f"  {nom} existe mais plante sur l'essai ({type(erreur).__name__} : {erreur}) : ignoré.")
         return False
     return True
 
@@ -190,8 +204,15 @@ def test_permutation(
 
 
 def _sur_increments(estimateur: Callable, increments: np.ndarray) -> float:
-    """Applique un estimateur de trajectoire à des incréments."""
-    return estimateur(np.cumsum(increments))
+    """Applique un estimateur de trajectoire à des incréments.
+
+    On retire la moyenne avant de cumuler : |r| et r² sont de moyenne > 0, et leur
+    somme cumulée aurait alors une tendance linéaire que le filtre a1 n'élimine pas
+    (H tiré vers 1 : 0,90 au lieu de 0,5 sur un bruit blanc |z|). R/S et DFA
+    centrent déjà ; a2 n'est pas touché (il élimine les tendances linéaires).
+    """
+    increments = np.asarray(increments, dtype=float)
+    return estimateur(np.cumsum(increments - increments.mean()))
 
 
 def analyser_serie(nom: str, prix: pd.DataFrame, n_perm: int, seed: int = SEED) -> list[dict]:
@@ -208,7 +229,14 @@ def analyser_serie(nom: str, prix: pd.DataFrame, n_perm: int, seed: int = SEED) 
         valeurs = serie.dropna().to_numpy(dtype=float)
         for methode, fn in estimateurs.items():
             ligne = {"serie": nom, "variable": variable, "methode": methode, "N": valeurs.size}
-            ligne.update(test_permutation(fn, valeurs, n_perm, rng))
+            # si UNE méthode plante sur une série, on perd juste cette case (NaN)
+            # et pas toute la série
+            try:
+                ligne.update(test_permutation(fn, valeurs, n_perm, rng))
+            except Exception as erreur:  # noqa: BLE001
+                print(f"  {nom} / {variable} / {methode} : erreur ({erreur}), mis à NaN")
+                lignes.append(ligne)
+                continue
             if methode == "GPH":
                 ligne["ecart_type_asymptotique"] = benchmarks.gph_regression(valeurs)[1]
             if methode == "R/S Lo":
@@ -310,7 +338,7 @@ def figure_donnees(table: pd.DataFrame, chemin: Path) -> None:
 
 def main(argv: list[str] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     parser = argparse.ArgumentParser(description="Comparaison des estimateurs de H")
-    parser.add_argument("--raw", type=Path, default=RACINE / "data" / "raw", help="exports Bloomberg")
+    parser.add_argument("--raw", type=Path, default=RACINE / "data" / "raw", help="séries journalières (Bloomberg, ou Yahoo en attendant)")
     parser.add_argument("--out", type=Path, default=RACINE / "reports", help="dossier de sortie")
     parser.add_argument("--n-rep", type=int, default=100, help="répétitions Monte Carlo")
     parser.add_argument("--n-perm", type=int, default=200, help="mélanges du test de permutation")

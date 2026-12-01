@@ -7,9 +7,9 @@ Modules : `src/pi2/fbm/simulation.py`, `src/pi2/analysis/montecarlo.py`, `script
 
 - Simulation **exacte** du fBm par Wood-Chan (plongement circulant + FFT, O(n log n)), avec contrôle des valeurs propres et erreur claire si la matrice circulante n'est pas positive.
 - Fonction `monte_carlo` (contrat d'interface) : biais, écart-type, RMSE et écart-type asymptotique pour n'importe quel estimateur x -> H ou x -> (H, C).
-- Variance asymptotique σ² des estimateurs 1 (a1) et 2 (a2) : on retrouve 0,68 / 0,56 / 0,50 de Coeurjolly pour a1 à H = 0,1 / 0,3 / 0,5, mais **pas 0,79 à H = 0,7** (voir §3.3) ; σ² = 0,75 pour a2 à H = 0,5.
+- Variance asymptotique σ² des estimateurs 1 (a1) et 2 (a2) : on retrouve 0,68 / 0,56 / 0,50 de Coeurjolly pour a1 à H = 0,1 / 0,3 / 0,5, et le 0,79 de Coeurjolly à H = 0,7 s'explique par une somme coupée à |i| ≤ 50 (voir §3.3) ; σ² = 0,75 pour a2 à H = 0,5.
 - Validation (N = 500, 2000, 5000 ; 200 répétitions ; 1 min 08 s) : les 4 estimateurs sont sans biais visible, et l'écart-type empirique des estimateurs 1 et 2 vaut 0,93 à 1,05 fois la valeur théorique (après une correction à N fini que j'ai ajoutée pour a2).
-- **Limite importante :** le module de Mathias n'est pas encore sur `main` ; les chiffres viennent d'une implémentation de secours des estimateurs 1 à 4 dans mon script, à relancer dès que son module est fusionné.
+- Résultats relancés avec le module de Mathias une fois fusionné (relecture Jennifer, 01/12) : chiffres identiques pour les estimateurs 1, 2 et la régression MCO ; seule la version pondérée change un peu (poids diagonaux chez Mathias, covariance complète dans mon implémentation de secours).
 
 ## 2. Tableau des tâches
 
@@ -18,9 +18,9 @@ Modules : `src/pi2/fbm/simulation.py`, `src/pi2/analysis/montecarlo.py`, `script
 | Date | Tâche | Détail | Heures | Preuve (commit ou PR) |
 |---|---|---|---|---|
 | S1 (07-13/11) | Bibliographie et prise en main | Coeurjolly (2000) §3 (Wood-Chan) et §4.5.2 (variations discrètes), Wood et Chan (1994), contrat d'interface | 10 | — |
-| S2 (14-20/11) | Simulation du fBm | `simulate_fbm` (Wood-Chan), contrôle des valeurs propres, tests de variance, d'autocorrélation et de reproductibilité | 10 | `6acf23a` |
-| S3 (21-27/11) | Monte Carlo et variance asymptotique | `monte_carlo`, `simulate_estimates`, `summarize`, σ² pour a1/a2, troncature et correction de queue, tests | 8 | `b2c8896` |
-| S4 (28/11-01/12) | Validation et compte rendu | `scripts/run_validation.py`, correction N fini, figures, CSV, ce compte rendu | 7 | `9641d97`, `f019c1a`, `02d7ec6`, PR (à ouvrir) |
+| S2 (14-20/11) | Simulation du fBm | `simulate_fbm` (Wood-Chan), contrôle des valeurs propres, tests de variance, d'autocorrélation et de reproductibilité | 10 | `d9fec24` |
+| S3 (21-27/11) | Monte Carlo et variance asymptotique | `monte_carlo`, `simulate_estimates`, `summarize`, σ² pour a1/a2, troncature et correction de queue, tests | 8 | `db269d4` |
+| S4 (28/11-01/12) | Validation et compte rendu | `scripts/run_validation.py`, correction N fini, figures, CSV, ce compte rendu | 7 | `6ae0820`, `717b645`, `0bb6bc1`, PR #4 |
 
 ## 3. Explication détaillée
 
@@ -73,20 +73,24 @@ Le facteur C² N^(−2H) se simplifie dans ρ.
 
 Tableau complet (H de 0,05 à 0,95) : `reports/sigma2_asymptotique.csv`, figure `reports/figures/alexis_sigma2.png`. Pour a2, σ² décroît de 0,95 (H = 0,05) à 0,58 (H = 0,95) et reste fini pour tout H.
 
-**Écart avec la valeur 0,79 à H = 0,7.** Avec la formule donnée, je trouve 0,866 (L = 1000) et 0,964 (limite), pas 0,79. Hypothèse (non vérifiée) : 0,79 correspondrait à une somme tronquée plus tôt (L ≈ 100 donne 0,81) ou à la variance à N fini Σ_{|i|<N}(1 − |i|/N)ρ(i)². Indice en ce sens : en Monte Carlo à N = 5000 l'écart-type empirique vaut 0,93 fois celui calculé avec 0,866, soit une variance « effective » d'environ 0,74. **À vérifier dans l'article / avec le tuteur.**
+**Écart avec la valeur 0,79 à H = 0,7.** Avec la formule donnée, je trouve 0,866 (L = 1000) et 0,964 (limite), pas 0,79. Hypothèse de départ : 0,79 correspondrait à une somme tronquée plus tôt.
+
+*Vérifié à la relecture (Jennifer) dans l'article :* la Table 1 de Coeurjolly (2000, p. 18) donne 0,6820765 / 0,5625909 / 0,5 / 0,7854074. En coupant la somme à |i| ≤ 50, on retrouve exactement ces quatre valeurs (aux 7 décimales). C'est d'ailleurs le choix fait dans son code R (`seuil <- 50`, p. 48). Donc le 0,79 n'est pas la vraie valeur limite : pour H ≤ 0,5 la troncature ne change rien, mais pour H = 0,7 la série converge si lentement que couper à 50 sous-estime σ². Nos valeurs (0,866 avec L = 1000, environ 0,96 à la limite) sont correctes. On peut le signaler au tuteur.
 
 **Correction à N fini (pour a2).** L'estimateur résout log S_N = log c(H) − 2H log N avec c(H) = π^a_H(0). Par la méthode delta, la pente exacte en H est 2 log N − c′(H)/c(H), pas 2 log N. Pour a1, c = 1 et rien ne change. Pour a2, c(H) = 4 − 4^H : à N = 500 la correction réduit l'écart-type de 4 % (H = 0,1) à 26 % (H = 0,8). Elle disparaît quand N → ∞ mais très lentement (en 1/log N). Option `asym_std(..., correction_n_fini=True)`.
 
-### 3.4 Estimateurs utilisés (en attendant Mathias)
+### 3.4 Estimateurs utilisés
 
-Le script utilise `estimate_H_known_scale` et `estimate_H_C` via le contrat dès que le module de Mathias n'est plus un stub. En attendant, il utilise une implémentation de secours **dans le script** (pas dans son module) ; la colonne `source` du CSV indique laquelle a servi :
+Le script utilise `estimate_H_known_scale` et `estimate_H_C` du module de Mathias via le contrat (colonne `source` du CSV = « module de Mathias »). Avant la fusion de son module, il utilisait une implémentation de secours **dans le script** (pas dans son module), toujours présente :
 - estimateurs 1 et 2 : H solution de S_N(a) = π^a_H(0) N^(−2H) (Brent sur ]0, 1[) ;
-- estimateur 3 : régression MCO de log S_N(a^m) sur log m, m = 1..5, pente = 2H ;
-- estimateur 4 : moindres carrés généralisés avec la covariance asymptotique des log S_N(a^m), calculée au H de l'estimateur 3. C'est mon interprétation de la version pondérée ; la version de Mathias fera foi.
+- estimateurs 3 (filtre a1) et 4 (filtre a2) : régression MCO de log S_N(a^m) sur log m, m = 1..5, pente = 2H ;
+- version pondérée : moindres carrés généralisés avec la covariance asymptotique complète des log S_N(a^m), calculée au H de la MCO. Mathias a choisi des poids diagonaux (inverse de la variance de chaque point) ; c'est sa version qui sert maintenant.
+
+La numérotation suit le contrat d'équipe : estimateur 3 = régression avec a1, estimateur 4 = régression avec a2, chacun en MCO ou pondéré (corrigé à la relecture : le script appelait « 3 » la MCO et « 4 » la version pondérée).
 
 ## 4. Résultats
 
-Paramètres : H ∈ {0,1 ; 0,3 ; 0,5 ; 0,7 ; 0,8}, N ∈ {500 ; 2000 ; 5000}, 200 répétitions, graine 0, C = 1. Commande : `python scripts/run_validation.py` (1 min 08 s). Tableau complet : `reports/validation_montecarlo.csv`.
+Paramètres : H ∈ {0,1 ; 0,3 ; 0,5 ; 0,7 ; 0,8}, N ∈ {500 ; 2000 ; 5000}, 200 répétitions, graine 0, C = 1. Commande : `python scripts/run_validation.py` (environ 1 min 20 s). Tableau complet : `reports/validation_montecarlo.csv`.
 
 **RMSE à N = 5000**
 
@@ -95,9 +99,11 @@ Paramètres : H ∈ {0,1 ; 0,3 ; 0,5 ; 0,7 ; 0,8}, N ∈ {500 ; 2000 ; 5000}, 20
 | 1 (a1, C connu) | 0,0013 | 0,0013 | 0,0012 | 0,0014 | 0,0032 |
 | 2 (a2, C connu) | 0,0015 | 0,0015 | 0,0014 | 0,0012 | 0,0011 |
 | 3 (a1, MCO) | 0,0077 | 0,0094 | 0,0102 | 0,0108 | 0,0152 |
-| 3 (a2, MCO) | 0,0097 | 0,0122 | 0,0140 | 0,0144 | 0,0137 |
-| 4 (a1, pondéré) | 0,0077 | 0,0092 | 0,0097 | 0,0099 | 0,0111 |
-| 4 (a2, pondéré) | 0,0097 | 0,0120 | 0,0132 | 0,0133 | 0,0122 |
+| 3 (a1, pondéré) | 0,0076 | 0,0093 | 0,0099 | 0,0105 | 0,0147 |
+| 4 (a2, MCO) | 0,0097 | 0,0122 | 0,0140 | 0,0144 | 0,0137 |
+| 4 (a2, pondéré) | 0,0097 | 0,0121 | 0,0136 | 0,0142 | 0,0132 |
+
+Avec la covariance complète (mon implémentation de secours), la version pondérée donnait 0,0111 pour a1 et 0,0122 pour a2 à H = 0,8.
 
 **Écart-type empirique / écart-type asymptotique (estimateurs 1 et 2)**
 
@@ -114,29 +120,28 @@ Paramètres : H ∈ {0,1 ; 0,3 ; 0,5 ; 0,7 ; 0,8}, N ∈ {500 ; 2000 ; 5000}, 20
 Avec 200 répétitions, l'écart-type est lui-même estimé à environ ±5 % près : des rapports entre 0,93 et 1,05 sont compatibles avec 1.
 
 Ce qu'on en retient :
-- tous les biais sont inférieurs à 0,003 en valeur absolue à N ≥ 2000, sauf pour a1 à H = 0,8 avec les estimateurs 3 et 4 (entre −0,0032 et −0,0038) ;
+- tous les biais sont inférieurs à 0,003 en valeur absolue à N ≥ 2000, sauf pour a1 à H = 0,8 avec l'estimateur 3 (entre −0,0033 et −0,0038) ;
 - quand l'échelle est connue (1 et 2), l'erreur est environ 10 fois plus petite qu'en estimant aussi C (3 et 4), comme attendu : vitesse √N log N contre √N ;
 - a1 se dégrade à H = 0,8 (RMSE × 2,5 pour l'estimateur 1) alors que a2 reste stable : cohérent avec σ² = ∞ pour a1 quand H ≥ 3/4. **Pour les données réelles, où H est inconnu, a2 est le choix sûr** ;
-- la version pondérée (4) améliore la MCO (3) surtout pour a1 à H élevé (0,0111 contre 0,0152 à H = 0,8) ;
+- la pondération diagonale n'améliore la MCO que de 1 à 3 % ; la covariance complète fait nettement mieux pour a1 à H élevé (0,0111 contre 0,0152 à H = 0,8) ;
 - les histogrammes et QQ-plots de √N log N (Ĥ − H)/σ à N = 5000 sont proches de N(0, 1) pour tous les cas où σ² est fini.
 
 Figures (`reports/figures/`) : `alexis_biais.png`, `alexis_rmse.png`, `alexis_std_vs_asymptotique.png`, `alexis_normalite_asymptotique.png`, `alexis_sigma2.png`.
 
-Tests : `pytest` passe (142 tests, dont 42 dans `test_simulation.py` et 29 dans `test_montecarlo.py`).
+Tests : `pytest` passe (142 tests, dont 42 dans `test_simulation.py` et 29 dans `test_montecarlo.py`). Après intégration de toutes les branches : 262 tests réussis.
 
 ## 5. Difficultés et limites
 
-- **Module de Mathias pas encore fusionné** : les résultats viennent de l'implémentation de secours. Ils devront être relancés avec son module (aucune modification nécessaire, le script bascule tout seul) et comparés.
-- **Écart avec la valeur 0,79 de Coeurjolly** pour a1 à H = 0,7 (§3.3), pas encore expliqué avec certitude.
+- Pour a1 à H = 0,7, la valeur limite de σ² (environ 0,96) n'est atteinte que très lentement : à N fini, l'écart-type « asymptotique » est donc moins fiable qu'aux petits H (le 0,79 de Coeurjolly vient d'une somme coupée à |i| ≤ 50, voir §3.3).
 - a1 n'a pas de loi limite gaussienne pour H ≥ 3/4 : le tableau n'a pas d'écart-type asymptotique dans ce cas.
 - L'écart-type asymptotique n'est calculé que pour les estimateurs 1 et 2 ; pour 3 et 4, la variance asymptotique (en 1/N) n'est pas encore codée.
 - 200 répétitions donnent l'écart-type à environ ±5 % près : c'est suffisant pour valider, pas pour départager des estimateurs proches.
-- Les estimateurs 1 et 2 supposent C = 1 sur [0, 1] : ils ne s'appliquent qu'à la simulation, pas aux données Bloomberg.
+- Les estimateurs 1 et 2 supposent C = 1 sur [0, 1] : ils ne s'appliquent qu'à la simulation, pas aux données réelles.
 
 ## 6. Prochaines étapes
 
-- Relancer `run_validation.py` avec les estimateurs de Mathias dès la fusion et comparer avec l'implémentation de secours.
-- Vérifier la valeur 0,79 dans Coeurjolly (2000) et en parler au tuteur.
+- Proposer à Mathias la pondération par covariance complète, qui fait mieux que les poids diagonaux pour a1 à H élevé.
+- Présenter au tuteur l'explication du 0,79 (somme coupée à 50 dans l'article) et lui demander quelle valeur il préfère qu'on utilise.
 - Coder la variance asymptotique des estimateurs 3 et 4, et passer à 1000 répétitions pour les figures finales.
 - Figures finales et ma partie du compte rendu n°3 (planning S5-S6).
 

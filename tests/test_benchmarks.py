@@ -176,6 +176,18 @@ def test_estimateurs_de_mathias_ajoutes_des_qu_ils_existent(monkeypatch):
     assert len(compare.estimateurs_variations(avec_echelle_connue=False)) == 2
 
 
+def test_un_module_qui_plante_ne_bloque_pas_la_comparaison(monkeypatch):
+    # ajouté à la relecture (Jennifer) : si l'estimateur d'un collègue existe mais
+    # lève une autre erreur que NotImplementedError, on le saute au lieu de planter
+    def plante(x, filt="a1", M=5, weighted=False):
+        raise ValueError("N trop petit")
+
+    monkeypatch.setattr(compare.vd, "estimate_H_known_scale", lambda x, filt="a1": 0.5)
+    monkeypatch.setattr(compare.vd, "estimate_H_C", plante)
+    methodes = compare.estimateurs_variations(avec_echelle_connue=True)
+    assert set(methodes) == {"VD1 (a1, C=1)", "VD2 (a2, C=1)"}
+
+
 def test_analyse_des_donnees_avec_chargeur_simule(monkeypatch, tmp_path):
     dates = pd.bdate_range("2015-01-01", periods=401)
     prix = pd.DataFrame(
@@ -201,3 +213,13 @@ def test_analyse_des_donnees_avec_chargeur_simule(monkeypatch, tmp_path):
     assert table["p_value"].between(0, 1).all()
     assert (sortie / "comparaison_donnees.csv").exists()
     assert (sortie / "figures" / "rayan_comparaison_donnees.png").exists()
+
+
+def test_variations_discretes_sur_increments_de_moyenne_non_nulle():
+    """|z| d'un bruit blanc : H = 0,5 attendu, même si la moyenne de |z| n'est pas nulle."""
+    from pi2.estimators.discrete_variations import estimate_H_C
+
+    z = np.abs(np.random.default_rng(3).standard_normal(4000))
+    for filt in ("a1", "a2"):
+        h = compare._sur_increments(lambda x, f=filt: estimate_H_C(x, f)[0], z)
+        assert abs(h - 0.5) < 0.05

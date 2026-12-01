@@ -19,7 +19,7 @@ authors = [
 ]
 dependencies = [
     "numpy",
-    "pandas",
+    "pandas>=2.0",   # format="ISO8601" et "mixed" n'existent que depuis pandas 2.0
     "scipy",
     "matplotlib",
     "statsmodels",

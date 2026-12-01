@@ -9,18 +9,18 @@ Modules : `src/pi2/estimators/discrete_variations.py`, `tests/test_discrete_vari
 - Version pondérée de la régression, avec des poids égaux à l'inverse de la variance asymptotique de chaque point.
 - Validation sur fBm simulé (Wood-Chan d'Alexis, 200 répétitions) : à N = 5000, RMSE de H de 0,001 à 0,003 quand C est connu et de 0,008 à 0,015 quand C est inconnu.
 - Pour les estimateurs 1, 2 et la régression non pondérée, on retrouve les résultats de l'implémentation de secours d'Alexis.
-- Pas encore appliqué aux données Bloomberg.
+- Appliqué (via le script de Rayan) à 5 séries journalières gratuites Yahoo Finance en attendant Bloomberg : H ≈ 0,5 sur les rendements, H nettement au-dessus de 0,5 sur |r| et r² avec le filtre a1 ; le filtre a2 avec M = 5 voit beaucoup moins cette dépendance (§4).
 
 ## 2. Tableau des tâches
 
 | Date | Tâche | Détail | Heures | Preuve (commit ou PR) |
 |---|---|---|---|---|
-| 01/12/2026 | Spécification des formules | S_N, π(0), dilatation | 4 (budget) | `9a5f6ae`, PR « [Mathias] estimateurs » |
-| 01/12/2026 | Filtres, S_N, π(0) | `s_n`, `pi0` | 6 (budget) | `9a5f6ae`, PR « [Mathias] estimateurs » |
-| 01/12/2026 | Estimateurs 1 et 2 | `estimate_H_known_scale` | 6 (budget) | `9a5f6ae`, PR « [Mathias] estimateurs » |
-| 01/12/2026 | Estimateurs 3 et 4 | `estimate_H_C`, version pondérée | 8 (budget) | `9a5f6ae`, PR « [Mathias] estimateurs » |
-| 01/12/2026 | Tests unitaires et docstrings | `tests/test_discrete_variations.py` | 4 (budget) | `bdcd240`, PR « [Mathias] estimateurs » |
-| 01/12/2026 | Rédaction de la partie du compte rendu | `reports/contrib/mathias.md` | 4 (budget) | `bfb90aa`, PR « [Mathias] estimateurs » |
+| 01/12/2026 | Spécification des formules | S_N, π(0), dilatation | 4 (budget) | `5703462`, PR #5 |
+| 01/12/2026 | Filtres, S_N, π(0) | `s_n`, `pi0` | 6 (budget) | `5703462`, PR #5 |
+| 01/12/2026 | Estimateurs 1 et 2 | `estimate_H_known_scale` | 6 (budget) | `5703462`, PR #5 |
+| 01/12/2026 | Estimateurs 3 et 4 | `estimate_H_C`, version pondérée | 8 (budget) | `5703462`, PR #5 |
+| 01/12/2026 | Tests unitaires et docstrings | `tests/test_discrete_variations.py` | 4 (budget) | `5c03e44`, PR #5 |
+| 01/12/2026 | Rédaction de la partie du compte rendu | `reports/contrib/mathias.md` | 4 (budget) | `c53a139`, PR #5 |
 | À venir | Revue de code croisée | pas encore faite | 3 (budget) | aucune à ce jour |
 | | **Total budgété** | | **35** | |
 
@@ -130,7 +130,26 @@ from pi2.estimators.discrete_variations import estimate_H_C
 monte_carlo(lambda x: estimate_H_C(x, "a1", weighted=True), [0.1, 0.3, 0.5, 0.7, 0.8], [5000], 200)
 ```
 
-Tests : `pytest` passe (224 tests sur l'ensemble du dépôt).
+Tests : `pytest` passe (224 tests sur l'ensemble du dépôt ; 262 après intégration de toutes les branches).
+
+**Vérification croisée (relecture Jennifer, 01/12).** Une fois le module fusionné, `scripts/run_validation.py` d'Alexis l'utilise directement : les RMSE ci-dessus sont retrouvés exactement (mêmes trajectoires, graine 0). Les estimateurs 1, 2 et la régression non pondérée donnent les mêmes chiffres que l'implémentation de secours d'Alexis, ce qui confirme les formules.
+
+### Données journalières gratuites (en attendant Bloomberg)
+
+**Attention : ce ne sont pas des données Bloomberg.** En attendant l'export, l'équipe utilise des données gratuites Yahoo Finance (clôture ajustée, 01/12/2016 au 01/12/2026, environ 2 500 rendements par série). Les estimateurs 3 et 4 (M = 5, non pondérés) sont appliqués par `scripts/compare_estimators.py` à la somme cumulée des incréments centrés (rendements r, |r| ou r²). \* = significatif à 5 % au test de permutation de Rayan (H plus grand que sur la série mélangée). Fichier : `reports/comparaison_donnees.csv`.
+
+| Série | r, est. 3 (a1) | r, est. 4 (a2) | \|r\|, est. 3 | \|r\|, est. 4 | r², est. 3 | r², est. 4 |
+|---|---|---|---|---|---|---|
+| S&P 500 | 0,45 | 0,43 | 0,79\* | 0,57\* | 0,81\* | 0,72\* |
+| CAC 40 | 0,52 | 0,50 | 0,72\* | 0,52 | 0,68\* | 0,44 |
+| Euro Stoxx 50 | 0,50 | 0,49 | 0,71\* | 0,52 | 0,66\* | 0,43 |
+| Apple | 0,47 | 0,46 | 0,69\* | 0,55\* | 0,70\* | 0,60\* |
+| LVMH | 0,49 | 0,50 | 0,62\* | 0,53 | 0,59\* | 0,49 |
+
+- Rendements : H proche de 0,5 pour les deux filtres, jamais significatif.
+- |r| et r² : avec a1, H de 0,59 à 0,81, toujours significatif, du même ordre que R/S, DFA et GPH.
+- Avec a2 et M = 5, H reste proche de 0,5 sur |r|. La régression ne regarde que les échelles de 1 à 5 jours, et a2 retire un niveau qui varie lentement, donc une grande partie de la persistance de la volatilité. Sur |r|, en augmentant M, les deux filtres se rejoignent : S&P 500 0,79 / 0,57 (M = 5), 0,84 / 0,84 (M = 20) ; CAC 40 0,72 / 0,52 puis 0,80 / 0,76. **Le choix de M compte beaucoup sur données réelles** : question à poser au tuteur.
+
 
 ## 5. Difficultés et limites
 
@@ -142,8 +161,7 @@ Tests : `pytest` passe (224 tests sur l'ensemble du dépôt).
 
 ## 6. Prochaines étapes
 
-- Appliquer les estimateurs 3 et 4 aux séries Bloomberg journalières (via `scripts/compare_estimators.py`).
-- Faire relancer `scripts/run_validation.py` par Alexis avec ce module (ses chiffres actuels viennent de l'implémentation de secours).
+- Refaire l'application aux exports Bloomberg journaliers (via `scripts/compare_estimators.py`) et comparer avec Yahoo.
 - Étudier l'influence de M et tester la pondération par covariance complète.
 
 ## 7. Total d'heures

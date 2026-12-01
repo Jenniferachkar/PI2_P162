@@ -3,16 +3,16 @@
 Projet PI² n°162, ESILV, équipe **P162_T1** : Jennifer El Achkar, Mathias François, Alexis Gardy, Ilyasse Dounia, Rayan Garch.
 Tuteur : Jiang Pu. Partenaire : Thomas Verrier.
 
-> Dépôt **privé** : les données Bloomberg ne doivent jamais être poussées (conditions d'utilisation).
+> **Dépôt privé : les données Bloomberg ne doivent jamais être poussées** (conditions d'utilisation).
 
 ## But du projet (phase actuelle)
 
-On code des estimateurs du **paramètre de Hurst H** du mouvement brownien fractionnaire (fBm) :
+On code des estimateurs du paramètre de Hurst H du mouvement brownien fractionnaire (fBm) :
 
-1. la méthode centrale, les **variations discrètes** de Coeurjolly (2000, §4.5.2), avec k = 2 et les filtres a1 = (-1, 1) et a2 = (-1, 2, -1) ;
+1. la méthode centrale, les variations discrètes de Coeurjolly (2000, §4.5.2), avec k = 2 et les filtres a1 = (-1, 1) et a2 = (-1, 2, -1) ;
 2. des estimateurs de comparaison (R/S, R/S modifié de Lo, GPH, DFA).
 
-On les valide d'abord sur du **fBm simulé** (H connu), puis on les applique aux **données journalières Bloomberg** (prix, rendements, |r|, r², variance réalisée), en attendant les données LOBSTER.
+On les valide d'abord sur du fBm simulé (H connu), puis on les applique aux données journalières Bloomberg (prix, rendements, |r|, r², variance réalisée), en attendant les données LOBSTER. Tant que l'export Bloomberg n'est pas fait, on utilise des données gratuites Yahoo Finance au même format (`python scripts/download_free_data.py`).
 En parallèle, on étudie l'ACF/PACF des séries, en lien avec l'article de Cont (2005).
 
 ## Installation
@@ -33,12 +33,12 @@ pytest            # tous les tests
 pytest tests/test_bloomberg.py -v   # un seul module
 ```
 
-`tests/test_structure.py` vérifie que les noms et arguments des fonctions respectent le **contrat d'interface**. S'il casse, c'est que quelqu'un a renommé une fonction.
+`tests/test_structure.py` vérifie que les noms et arguments des fonctions respectent le contrat d'interface. S'il casse, c'est que quelqu'un a renommé une fonction.
 
 ## Données Bloomberg
 
-1. Exporter depuis le terminal de la salle des Terrasses : **PX_LAST**, journalier, 10 ans minimum, quelques indices et actions.
-2. Mettre les fichiers (CSV ou xlsx, colonnes `Date` et `PX_LAST`) dans `data/raw/`. Ce dossier est ignoré par git.
+1. Exporter depuis le terminal de la salle des Terrasses : PX_LAST, journalier, 10 ans minimum, quelques indices et actions.
+2. Mettre les fichiers (CSV ou xlsx, colonnes `Date` et `PX_LAST`) dans `data/raw/`. Ce dossier est ignoré par git. Un fichier = un titre.
 3. Lancer `python scripts/prepare_data.py` : les séries propres (prix, rendements, proxys de volatilité) sont écrites dans `data/processed/`.
 
 ## Qui possède quel module
@@ -68,11 +68,11 @@ reports/figures/    figures produites par les scripts
 ## Règles Git (à respecter par tout le monde)
 
 1. `git pull origin main` puis `git checkout -b feat/<prenom>-<module>`.
-2. Commits **petits et fréquents**, en français : `feat(module): ce que ça fait`. Les commits servent aussi de preuve de nos heures.
+2. Faire des petits commits souvent, en français : `feat(module): ce que ça fait`. Les commits servent aussi de preuve de nos heures.
 3. Avant chaque push : `pytest` doit passer. Puis `git pull --rebase origin main` et `git push origin <ma-branche>`.
-4. Ouvrir une **Pull Request** vers `main` (titre `[Prénom] module`, description : ce qui a été fait + heures). On ne pousse **jamais** directement sur `main`.
+4. Ouvrir une Pull Request vers `main` (titre `[Prénom] module`, description : ce qui a été fait + heures). On ne pousse **jamais** directement sur `main`.
 5. Code propre : docstrings en français, annotations de types, pas de chemin absolu, graine aléatoire fixée, pas de données ni de secrets dans git.
-6. Ne modifier que **ses** fichiers. Si la fonction d'un collègue n'est pas encore sur `main`, coder contre le contrat avec un stub ou un mock dans ses tests.
+6. Ne modifier que ses propres fichiers. Si la fonction d'un collègue n'est pas encore sur `main`, coder contre le contrat avec un stub ou un mock dans ses tests.
 
 ## Références
 
