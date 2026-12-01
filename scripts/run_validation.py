@@ -36,6 +36,7 @@ from scipy import optimize, stats  # noqa: E402
 
 import pi2.estimators.discrete_variations as vd  # noqa: E402
 from pi2.analysis.montecarlo import (  # noqa: E402
+    asym_std,
     asym_std_fn,
     pi_filtre,
     sigma2_asymptotique,
@@ -170,12 +171,19 @@ def lancer(H_list, N_list, n_rep: int, seed: int) -> tuple[pd.DataFrame, dict, s
         # même graine pour tous les estimateurs : ils voient les mêmes trajectoires
         est = simulate_estimates(fn, H_list, N_list, n_rep, seed=seed)
         df = summarize(est, asym_std_fn(filt) if filt else None)
+        df["asym_std_n_fini"] = (
+            [asym_std(H, N, filt, correction_n_fini=True) for H, N in zip(df.H_true, df.N)] if filt else np.nan
+        )
         print(f"  estimateur {nom:<24} {time.perf_counter() - t0:6.1f} s")
         brutes[nom] = (est, filt)
         df.insert(0, "estimateur", nom)
         tableaux.append(df)
     res = pd.concat(tableaux, ignore_index=True)
-    res["std_sur_asym"] = res["std"] / res["asym_std"]
+    # sigma^2 = inf (a1, H >= 3/4) : le rapport n'a pas de sens, on met NaN plutôt que 0
+    fini = np.isfinite(res["asym_std"])
+    res["std_sur_asym"] = (res["std"] / res["asym_std"]).where(fini)
+    res["asym_std_n_fini"] = res["asym_std_n_fini"].where(fini)
+    res["std_sur_asym_n_fini"] = res["std"] / res["asym_std_n_fini"]
     res["source"] = source
     return res, brutes, source
 
@@ -215,11 +223,12 @@ def figure_std_vs_asym(res: pd.DataFrame) -> None:
             c = f"C{i}"
             ax.plot(g["N"], g["std"], "o-", color=c, label=f"H = {H:g} empirique")
             ax.plot(g["N"], g["asym_std"], "--", color=c)
+            ax.plot(g["N"], g["asym_std_n_fini"], ":", color=c)
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_xlabel("N")
         ax.set_ylabel("écart-type de H_hat")
-        ax.set_title(f"Estimateur {nom} (tirets : sigma / (sqrt(N) log N))", fontsize=9)
+        ax.set_title(f"Estimateur {nom} \n(tirets : sigma/(sqrt(N) log N) ; pointillés : correction N fini)", fontsize=8)
         ax.legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(DOSSIER_FIGURES / "alexis_std_vs_asymptotique.png", dpi=130)
