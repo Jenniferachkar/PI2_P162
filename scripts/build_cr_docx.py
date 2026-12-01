@@ -17,6 +17,7 @@ Limites connues : pas d'images, pas de liens, et un seul niveau de sous-liste
 
 from __future__ import annotations
 
+import datetime
 import re
 import sys
 from pathlib import Path
@@ -112,6 +113,12 @@ def ajouter_tableau(doc, lignes_md: list[str]) -> None:
 def convertir(md_path: Path, docx_path: Path) -> None:
     """Lit le Markdown ligne par ligne et construit le document Word."""
     doc = Document()
+    # propriétés du fichier : sinon Word affiche « python-docx » comme auteur
+    doc.core_properties.author = "Équipe PI² P162"
+    doc.core_properties.title = md_path.stem
+    doc.core_properties.comments = ""
+    doc.core_properties.last_modified_by = "Équipe PI² P162"
+    doc.core_properties.created = doc.core_properties.modified = datetime.datetime.now()
 
     # style de base : Calibri 11, interligne aéré (le tuteur trouvait le 1er CR difficile à lire)
     normal = doc.styles["Normal"]
