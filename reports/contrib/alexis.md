@@ -13,14 +13,14 @@ Modules : `src/pi2/fbm/simulation.py`, `src/pi2/analysis/montecarlo.py`, `script
 
 ## 2. Tableau des tâches
 
-> Les heures ci-dessous sont **le budget de la grille d'équipe, pas encore confirmé**. Les commits sont tous datés du 01/12/2026 (jour de la mise sur GitHub) : ils prouvent le contenu, pas la date du travail.
+> Heures confirmées par Alexis le 01/12/2026. Les commits sont tous datés du 01/12/2026 (jour de la mise sur GitHub) : ils prouvent le contenu, pas la date du travail.
 
 | Date | Tâche | Détail | Heures | Preuve (commit ou PR) |
 |---|---|---|---|---|
-| S1 (07-13/11) | Bibliographie et prise en main | Coeurjolly (2000) §3 (Wood-Chan) et §4.5.2 (variations discrètes), Wood et Chan (1994), contrat d'interface | 10 (à confirmer) | — |
-| S2 (14-20/11) | Simulation du fBm | `simulate_fbm` (Wood-Chan), contrôle des valeurs propres, tests de variance, d'autocorrélation et de reproductibilité | 10 (à confirmer) | `6acf23a` |
-| S3 (21-27/11) | Monte Carlo et variance asymptotique | `monte_carlo`, `simulate_estimates`, `summarize`, σ² pour a1/a2, troncature et correction de queue, tests | 10 (à confirmer) | `b2c8896` |
-| S4 (28/11-01/12) | Validation et compte rendu | `scripts/run_validation.py`, correction N fini, figures, CSV, ce compte rendu | 5 (à confirmer) | `9641d97`, `f019c1a`, `02d7ec6`, PR (à ouvrir) |
+| S1 (07-13/11) | Bibliographie et prise en main | Coeurjolly (2000) §3 (Wood-Chan) et §4.5.2 (variations discrètes), Wood et Chan (1994), contrat d'interface | 10 | — |
+| S2 (14-20/11) | Simulation du fBm | `simulate_fbm` (Wood-Chan), contrôle des valeurs propres, tests de variance, d'autocorrélation et de reproductibilité | 10 | `6acf23a` |
+| S3 (21-27/11) | Monte Carlo et variance asymptotique | `monte_carlo`, `simulate_estimates`, `summarize`, σ² pour a1/a2, troncature et correction de queue, tests | 8 | `b2c8896` |
+| S4 (28/11-01/12) | Validation et compte rendu | `scripts/run_validation.py`, correction N fini, figures, CSV, ce compte rendu | 7 | `9641d97`, `f019c1a`, `02d7ec6`, PR (à ouvrir) |
 
 ## 3. Explication détaillée
 
@@ -142,4 +142,4 @@ Tests : `pytest` passe (142 tests, dont 42 dans `test_simulation.py` et 29 dans 
 
 ## 7. Total d'heures
 
-**35 h (budget de la grille, à confirmer)** : S1 10 h, S2 10 h, S3 10 h, S4 5 h.
+**35 h** : S1 10 h, S2 10 h, S3 8 h, S4 7 h (budget de la grille : 35 h ; S3 a pris 2 h de moins et S4 2 h de plus que prévu).
