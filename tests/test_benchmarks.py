@@ -176,6 +176,18 @@ def test_estimateurs_de_mathias_ajoutes_des_qu_ils_existent(monkeypatch):
     assert len(compare.estimateurs_variations(avec_echelle_connue=False)) == 2
 
 
+def test_un_module_qui_plante_ne_bloque_pas_la_comparaison(monkeypatch):
+    # ajouté à la relecture (Jennifer) : si l'estimateur d'un collègue existe mais
+    # lève une autre erreur que NotImplementedError, on le saute au lieu de planter
+    def plante(x, filt="a1", M=5, weighted=False):
+        raise ValueError("N trop petit")
+
+    monkeypatch.setattr(compare.vd, "estimate_H_known_scale", lambda x, filt="a1": 0.5)
+    monkeypatch.setattr(compare.vd, "estimate_H_C", plante)
+    methodes = compare.estimateurs_variations(avec_echelle_connue=True)
+    assert set(methodes) == {"VD1 (a1, C=1)", "VD2 (a2, C=1)"}
+
+
 def test_analyse_des_donnees_avec_chargeur_simule(monkeypatch, tmp_path):
     dates = pd.bdate_range("2015-01-01", periods=401)
     prix = pd.DataFrame(
