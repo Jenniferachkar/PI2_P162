@@ -8,9 +8,10 @@ Période : du 7 novembre au 1er décembre 2026. Partie : estimateurs de comparai
 
 - Module `pi2.estimators.benchmarks` : R/S classique, R/S modifié de Lo, GPH et DFA, plus le test de Lo et l'écart-type de GPH.
 - Script `scripts/compare_estimators.py` : biais et RMSE sur fBm simulé, puis H des rendements, |r| et r² avec un test de permutation.
-- Sur simulation, DFA a le plus petit RMSE sauf à H = 0,8 ; GPH est presque sans biais mais très dispersé ; R/S et Lo sont nettement biaisés.
+- Sur simulation, parmi les 4 méthodes de comparaison, DFA a le plus petit RMSE sauf à H = 0,8 ; GPH est presque sans biais mais très dispersé ; R/S et Lo sont nettement biaisés.
 - Données réelles : en attendant Bloomberg, appliqué à 5 séries journalières gratuites (Yahoo Finance, 10 ans). Rendements : H proche de 0,5 ; |r| et r² : H entre 0,62 et 0,94, significatif presque partout.
-- Non fait : comparaison avec les variations discrètes (pas encore disponibles), ondelettes, données Bloomberg (prochaine réunion). Simulation de secours (Cholesky) en attendant le Wood-Chan d'Alexis.
+- Comparaison relancée après fusion de toutes les branches (relecture Jennifer, 01/12) : simulation Wood-Chan d'Alexis et estimateurs par variations discrètes de Mathias inclus. Sur simulation, les variations discrètes ont le plus petit RMSE ; sur |r|, l'estimateur 4 (a2) avec M = 5 donne H ≈ 0,55, bien en dessous des autres méthodes (voir §4).
+- Non fait : ondelettes, données Bloomberg (prochaine réunion).
 
 ## 2. Tableau des tâches
 
@@ -56,25 +57,30 @@ Profil Y = somme cumulée des incréments centrés. Pour chaque taille s (10 à 
 ### 3.5 Comparaison et significativité
 
 - Simulation : H dans {0,2 ; 0,5 ; 0,8}, N dans {500 ; 2000}, 100 répétitions, graine 2026. Toutes les méthodes voient les mêmes trajectoires. N est le nombre de points de la trajectoire, donc N - 1 incréments.
-- Tant que `simulate_fbm` n'est pas disponible, le script simule un fBm exact par décomposition de Cholesky. `monte_carlo` et les estimateurs par variations discrètes sont branchés automatiquement dès qu'ils existent.
-- Sur les données, seuls les estimateurs par variations discrètes 3 et 4 sont prévus : les 1 et 2 supposent C = 1.
+- Le script utilise `simulate_fbm` (Wood-Chan, Alexis), `monte_carlo` et les estimateurs par variations discrètes (Mathias) dès qu'ils existent ; sinon il simule un fBm exact par décomposition de Cholesky et saute les méthodes absentes.
+- Sur les données, seuls les estimateurs par variations discrètes 3 et 4 sont utilisés : les 1 et 2 supposent C = 1. Ils s'appliquent à une trajectoire : on prend la somme cumulée des incréments **centrés**. Sans centrage, la moyenne de |r| ou r² crée une tendance linéaire que le filtre a1 n'élimine pas (H = 0,90 au lieu de 0,5 sur un bruit blanc |z|) ; corrigé à la relecture, avec un test.
 - Comparer H à 0,5 ne suffit pas à cause des biais. Le script mélange la série (200 fois) : cela détruit la dépendance mais garde la loi des valeurs, queues lourdes comprises. On obtient l'intervalle à 95 % de H « sans mémoire » et une p-valeur unilatérale.
 
 ## 4. Résultats
 
-fBm simulé (Cholesky), 100 répétitions. Fichiers : `reports/comparaison_simulation.csv` et `reports/figures/rayan_comparaison_simulation.png`.
+fBm simulé (Wood-Chan, via `pi2.analysis.montecarlo`), 100 répétitions. Fichiers : `reports/comparaison_simulation.csv` et `reports/figures/rayan_comparaison_simulation.png`.
 
 Biais / RMSE pour N = 2000 :
 
 | Méthode | H = 0,2 | H = 0,5 | H = 0,8 |
 |---|---|---|---|
-| R/S | +0,119 / 0,120 | +0,057 / 0,063 | -0,023 / 0,040 |
-| R/S Lo | +0,207 / 0,208 | +0,058 / 0,064 | -0,183 / 0,185 |
-| GPH | -0,019 / 0,111 | -0,002 / 0,109 | +0,011 / 0,120 |
-| DFA | +0,009 / 0,019 | +0,001 / 0,036 | -0,008 / 0,051 |
+| R/S | +0,118 / 0,119 | +0,054 / 0,061 | -0,026 / 0,043 |
+| R/S Lo | +0,205 / 0,205 | +0,054 / 0,061 | -0,186 / 0,187 |
+| GPH | +0,003 / 0,110 | -0,015 / 0,110 | -0,014 / 0,130 |
+| DFA | +0,004 / 0,019 | -0,001 / 0,037 | -0,011 / 0,049 |
+| Var. discrètes 1 (a1, C = 1) | +0,000 / 0,002 | -0,000 / 0,002 | +0,001 / 0,005 |
+| Var. discrètes 2 (a2, C = 1) | +0,000 / 0,003 | -0,000 / 0,002 | +0,000 / 0,002 |
+| Var. discrètes 3 (a1, régression) | -0,001 / 0,015 | -0,002 / 0,017 | -0,003 / 0,020 |
+| Var. discrètes 4 (a2, régression) | -0,001 / 0,019 | -0,004 / 0,023 | -0,000 / 0,022 |
 
-- DFA a le plus petit RMSE, sauf à H = 0,8 (N = 500 et 2000), où le R/S classique fait mieux.
-- GPH : biais inférieur à 0,02 partout, mais RMSE de 0,16 à 0,18 pour N = 500.
+- Les variations discrètes font nettement mieux que toutes les autres méthodes (RMSE de 0,015 à 0,023 à C inconnu, 10 fois moins à C connu), ce qui est normal : elles sont construites pour le fBm.
+- Parmi les autres, DFA a le plus petit RMSE, sauf à H = 0,8 (N = 500 et 2000), où le R/S classique fait mieux.
+- GPH : biais inférieur à 0,02 partout, mais RMSE de 0,15 à 0,18 pour N = 500.
 - R/S : surestime H = 0,2 et 0,5 (biais de petit échantillon).
 - R/S Lo : avec le q automatique, H est ramené vers le centre (0,60 à 0,62 au lieu de 0,8). La correction absorbe une partie de la mémoire longue.
 
@@ -90,7 +96,12 @@ Fichiers : `reports/comparaison_donnees.csv` et `reports/figures/rayan_comparais
 | R/S Lo | 0,55 à 0,57 | 0,66 à 0,69 | 0,62 à 0,66 |
 | GPH | 0,26 à 0,62 | 0,78 à 0,91 | 0,62 à 0,73 |
 | DFA | 0,45 à 0,49 | 0,73 à 0,94 | 0,70 à 0,84 |
-| **Significatif** | **0 cas sur 20** | **20 cas sur 20** | **18 cas sur 20** |
+| **Significatif (4 méthodes ci-dessus)** | **0 cas sur 20** | **20 cas sur 20** | **18 cas sur 20** |
+| Var. discrètes 3 (a1, M = 5) | 0,45 à 0,52 | 0,62 à 0,79 | 0,59 à 0,81 |
+| Var. discrètes 4 (a2, M = 5) | 0,43 à 0,50 | 0,52 à 0,57 | 0,43 à 0,72 |
+| **Significatif (var. discrètes)** | **0 cas sur 10** | **7 cas sur 10** | **7 cas sur 10** |
+
+L'estimateur 4 (a2) n'est significatif que pour 2 séries sur 5 sur |r| et r². Avec M = 5, la régression ne regarde que les échelles de 1 à 5 jours, et le filtre a2 retire un niveau qui varie lentement : il ne voit donc presque pas la persistance de la volatilité. Vérification rapide sur |r| : avec M = 20, a1 et a2 donnent le même H (0,84 et 0,84 sur le S&P 500, 0,80 et 0,76 sur le CAC 40). Le choix de M est à discuter avec le tuteur.
 
 Test de Lo sur toute la série (seuil 5 %) : rejet de l'absence de mémoire longue pour |r| sur les 5 séries, pour r² sur 4 séries (pas le S&P 500), et jamais pour les rendements.
 
@@ -111,9 +122,9 @@ Test de Lo sur toute la série (seuil 5 %) : rejet de l'absence de mémoire long
 
 ## 6. Prochaines étapes
 
-1. Relancer la comparaison une fois la simulation, le Monte Carlo et les variations discrètes fusionnés.
-2. Refaire l'analyse sur les exports Bloomberg (prochaine réunion) et comparer avec les résultats Yahoo.
-3. Étudier la sensibilité à `power` (GPH), à q (Lo) et aux tailles de blocs.
+1. Refaire l'analyse sur les exports Bloomberg (prochaine réunion) et comparer avec les résultats Yahoo.
+2. Étudier la sensibilité à `power` (GPH), à q (Lo) et aux tailles de blocs.
+3. Étudier l'influence de M (nombre de dilatations) pour les variations discrètes sur |r| et r².
 4. Ajouter l'estimateur par ondelettes d'Abry-Veitch (bibliothèque `pywt`).
 5. Faire la revue de code croisée.
 
