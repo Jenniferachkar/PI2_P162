@@ -89,6 +89,16 @@ def test_asym_std_formule():
     assert asym_std_fn("a1")(0.5, N) == asym_std(0.5, N, "a1")
 
 
+def test_correction_n_fini():
+    # a1 : pi^a1(0) = 1 ne dépend pas de H, la correction ne change rien
+    assert asym_std(0.3, 500, "a1", correction_n_fini=True) == pytest.approx(asym_std(0.3, 500, "a1"))
+    # a2 : c(H) = 4 - 4^H, c'/c = -4^H ln 4 / (4 - 4^H)
+    H, N = 0.8, 500
+    attendu = 2 * np.log(N) / (2 * np.log(N) + 4**H * np.log(4) / (4 - 4**H))
+    rapport = asym_std(H, N, "a2", correction_n_fini=True) / asym_std(H, N, "a2")
+    assert rapport == pytest.approx(attendu, rel=1e-6)
+
+
 def test_filtre_inconnu():
     with pytest.raises(ValueError):
         sigma2_asymptotique(0.5, "a3")
