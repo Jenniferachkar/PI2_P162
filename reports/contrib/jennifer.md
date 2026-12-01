@@ -1,6 +1,6 @@
 # Compte rendu individuel : Jennifer El Achkar
 
-Période : du 7 novembre au 1er décembre 2026. Rôle : socle du dépôt, données Bloomberg, coordination de l'équipe.
+Période : du 7 novembre au 1er décembre 2026. Rôle : socle du dépôt, données, coordination de l'équipe.
 
 > [À VÉRIFIER : les heures du tableau sont le budget prévu par la grille de l'équipe. Je dois confirmer ou corriger chaque ligne avec mon temps réel avant l'envoi.]
 
@@ -10,7 +10,8 @@ Période : du 7 novembre au 1er décembre 2026. Rôle : socle du dépôt, donné
 - J'ai codé `pi2.data.bloomberg`. Il lit les exports Bloomberg (CSV ou Excel, PC en français ou en anglais) et calcule les rendements et les proxys de volatilité.
 - J'ai écrit `scripts/prepare_data.py`, qui transforme tous les exports de `data/raw/` en séries propres pour les estimateurs.
 - 50 tests automatiques passent : 26 pour mon module, 24 pour le contrat d'interface.
-- Coordination : planning jusqu'à la réunion n°3 avec les risques, compte rendu du 2 décembre et export Word automatique.
+- En attendant l'export Bloomberg : `scripts/download_free_data.py` télécharge des données gratuites Yahoo Finance au même format, pour que l'équipe puisse déjà appliquer ses estimateurs.
+- Coordination : planning jusqu'à la réunion n°3 avec les risques, relecture et intégration des branches de l'équipe, compte rendu du 2 décembre et export Word automatique.
 
 ## 2. Tableau des tâches
 
@@ -18,14 +19,14 @@ Le dépôt a été mis en ligne le 30/11, donc tous les commits sont datés du 3
 
 | Date | Tâche | Détail | Heures | Preuve (commit ou PR) |
 |---|---|---|---|---|
-| [À VÉRIFIER] | Création du dépôt privé, README, conventions, accès tuteur | Arborescence, stubs du contrat, pyproject, .gitignore (données exclues), test du contrat | 3 | commit du 30/11 `99e4203` |
-| [À VÉRIFIER] | Extraction des données journalières Bloomberg (salle des Terrasses) | [À VÉRIFIER : export fait ou pas encore ? tickers, période] | 3 | [À VÉRIFIER : pas de commit possible, les données ne vont pas dans git] |
-| [À VÉRIFIER] | Module data : chargeur, rendements, proxys de volatilité | `load_bloomberg_csv`, `compute_returns`, `volatility_proxies`, `prepare_data.py` | 9 | commits du 30/11 `fe98404`, `af91036`, `33394b8`, `99ae901`, `5aa9341` |
+| [À VÉRIFIER] | Création du dépôt privé, README, conventions, accès tuteur | Arborescence, stubs du contrat, pyproject, .gitignore (données exclues), test du contrat | 3 | commit du 30/11 `7ae53f2` |
+| [À VÉRIFIER] | Données journalières | Export Bloomberg pas encore fait ; en attendant, script de téléchargement de données gratuites Yahoo au format Bloomberg (5 séries, 10 ans) | 3 | commit `e5bf27e` (les données elles-mêmes ne vont pas dans git) |
+| [À VÉRIFIER] | Module data : chargeur, rendements, proxys de volatilité | `load_bloomberg_csv`, `compute_returns`, `volatility_proxies`, `prepare_data.py` | 9 | commits du 30/11 `61a2168`, `30d1798`, `64def2a`, `df6eece`, `81a08e1` |
 | [À VÉRIFIER] | Tests du module data | 26 tests sur des fichiers synthétiques | 3 | mêmes commits |
-| [À VÉRIFIER] | Coordination, planning, risques, chat Teams | `reports/planning.md`, messages sur le chat Teams | 4 | commit du 30/11 `32a9b8a` |
-| [À VÉRIFIER] | Revue des PR et intégration | Relecture et fusion des branches de l'équipe | 4 | [À VÉRIFIER : numéros des PR fusionnées] |
-| [À VÉRIFIER] | Assemblage et rédaction du compte rendu final | `reports/CR_2026-12-02.md`, script d'export Word | 6 | commits du 30/11 `28440fb`, `54614a5` |
-| [À VÉRIFIER] | Mise à jour du compte rendu existant | Nouvelle mise en page, tableau de répartition, certification Bloomberg [À VÉRIFIER : intitulé] | 3 | commit du 30/11 `54614a5` |
+| [À VÉRIFIER] | Coordination, planning, risques, chat Teams | `reports/planning.md`, messages sur le chat Teams | 4 | commit du 30/11 `e3f77b5` |
+| [À VÉRIFIER] | Revue des PR et intégration | Relecture des branches de Rayan, Alexis, Mathias et Ilyasse (tests, calculs, scripts relancés sur les données), corrections, intégration sur `main` | 4 | PR #3 à #6, commits `f4cfb76`, `3262ab4`, `6ab44ed`, `78cfb8b`, `1960014`, `afbed75`, `0446fd6` |
+| [À VÉRIFIER] | Assemblage et rédaction du compte rendu final | `reports/CR_2026-12-02.md`, script d'export Word | 6 | commits du 30/11 `36c763d`, `f865fff` |
+| [À VÉRIFIER] | Mise à jour du compte rendu existant | Nouvelle mise en page, tableau de répartition, certification Bloomberg [À VÉRIFIER : intitulé] | 3 | commit du 30/11 `f865fff` |
 | | **Total** | | **35** | |
 
 ## 3. Explication détaillée
@@ -58,8 +59,8 @@ Le résultat est toujours le même : un `DataFrame` indexé par date (trié, san
 **Les dates, la partie la plus délicate.** On essaie dans l'ordre : objets date d'Excel, numéros de série Excel (seulement entre 20000 et 80000, soit 1954-2119), format ISO, puis les formats « à slash ». Pour ces derniers, chaque format (jour/mois, mois/jour...) est testé de façon stricte sur toute la colonne. Si plusieurs formats marchent (par exemple 01/02/2024, 01/03/2024... se lisent dans les deux sens), on garde celui où les dates se suivent de plus près : ce sont des données journalières, l'écart médian doit être d'environ 1 jour, alors que lu dans le mauvais sens on sauterait d'un mois à chaque ligne.
 
 **Bugs trouvés grâce aux tests et à la relecture.**
-- Dans un fichier Excel, les dates arrivent comme objets `datetime`. Une fois passées en texte (« 2024-01-03 00:00:00 »), elles étaient lues jour d'abord, donc comme le 1er mars (commit `af91036`).
-- Ma première version utilisait `dayfirst=True`. Pandas l'applique case par case : sur un fichier américain, 11/29 était bien lu (pas de mois 29) mais 12/02 devenait le 12 février. Les dates étaient mélangées sans aucune erreur (commit `99ae901`).
+- Dans un fichier Excel, les dates arrivent comme objets `datetime`. Une fois passées en texte (« 2024-01-03 00:00:00 »), elles étaient lues jour d'abord, donc comme le 1er mars (commit `30d1798`).
+- Ma première version utilisait `dayfirst=True`. Pandas l'applique case par case : sur un fichier américain, 11/29 était bien lu (pas de mois 29) mais 12/02 devenait le 12 février. Les dates étaient mélangées sans aucune erreur (commit `df6eece`).
 - Je triais avant d'enlever les doublons. Comme le tri de pandas n'est pas « stable », la ligne gardée était au hasard dès qu'il y avait beaucoup de doublons. Mon test n'avait que 5 lignes, donc il ne le voyait pas ; il y a maintenant un test à 28 doublons.
 - L'espace fine insécable (U+202F), que Windows 11 en français met entre les milliers, n'était pas enlevée : les prix au-dessus de 1000 disparaissaient.
 
@@ -75,7 +76,17 @@ Il traite tous les fichiers de `data/raw/` et écrit pour chacun `data/processed
 ## 4. Résultats
 
 - Tests : `pytest` donne 50 tests réussis (26 dans `test_bloomberg.py`, 24 dans `test_structure.py`).
-- Données : [À COMPLÉTER après l'export Bloomberg : coller ici le tableau data/processed/summary.csv.]
+- Données : en attendant Bloomberg, `prepare_data.py` a tourné sans erreur sur les 5 fichiers gratuits Yahoo (**pas des données Bloomberg**). Résumé `data/processed/summary.csv` :
+
+| Série | Début | Fin | Nombre de prix | Rendement moyen (jour) | Écart-type (jour) |
+|---|---|---|---|---|---|
+| S&P 500 | 01/12/2016 | 30/11/2026 | 2 512 | 0,048 % | 1,15 % |
+| CAC 40 | 01/12/2016 | 01/12/2026 | 2 559 | 0,023 % | 1,10 % |
+| Euro Stoxx 50 | 01/12/2016 | 01/12/2026 | 2 512 | 0,028 % | 1,14 % |
+| Apple | 01/12/2016 | 30/11/2026 | 2 512 | 0,105 % | 1,84 % |
+| LVMH | 01/12/2016 | 01/12/2026 | 2 560 | 0,040 % | 1,75 % |
+
+- Intégration (01/12) : toutes les branches fusionnées, 262 tests réussis sur l'ensemble du dépôt. En relisant, j'ai corrigé un défaut de centrage dans la comparaison (H = 0,90 au lieu de 0,5 sur un bruit blanc |z| avec le filtre a1), aligné la numérotation des estimateurs 3 et 4 sur le contrat, et relancé la validation Monte Carlo et la comparaison avec le vrai module de Mathias.
 - Rendu : `reports/planning.md`, `reports/CR_2026-12-02.md` et sa version Word, générée par `python scripts/build_cr_docx.py`.
 
 ## 5. Difficultés et limites
@@ -88,10 +99,9 @@ Il traite tous les fichiers de `data/raw/` et écrit pour chacun `data/processed
 
 ## 6. Prochaines étapes
 
-1. Fusionner les PR de l'équipe dès que leurs tests passent, pour remplacer les stubs par le vrai code sur `main`.
-2. Lancer `prepare_data.py` sur le vrai export Bloomberg et vérifier le résumé.
-3. Écrire un chargeur LOBSTER (fichiers message et orderbook) et le tester sur les fichiers d'exemple gratuits du site LOBSTER, pour être prêts quand les vraies données arriveront.
-4. Préparer le compte rendu n°3 et l'envoyer vers le 13-14 décembre.
+1. Faire l'export Bloomberg, lancer `prepare_data.py` sur le vrai export Bloomberg et vérifier le résumé.
+2. Écrire un chargeur LOBSTER (fichiers message et orderbook) et le tester sur les fichiers d'exemple gratuits du site LOBSTER, pour être prêts quand les vraies données arriveront.
+3. Préparer le compte rendu n°3 et l'envoyer vers le 13-14 décembre.
 
 ## 7. Total d'heures
 

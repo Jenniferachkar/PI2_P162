@@ -17,12 +17,12 @@ Période : du 7 novembre au 1er décembre 2026. Partie : estimateurs de comparai
 
 | Date | Tâche | Détail | Heures | Preuve (commit ou PR) |
 |---|---|---|---|---|
-| 01/12/2026 | R/S classique et R/S modifié de Lo | `hurst_rs`, `lo_statistic` | 8 (budget) | PR « [Rayan] benchmarks » |
-| 01/12/2026 | Périodogramme (GPH) | `hurst_gph`, `gph_regression` | 7 (budget) | PR « [Rayan] benchmarks » |
-| 01/12/2026 | DFA ou ondelettes | `hurst_dfa` (ondelettes non faites) | 5 (budget) | PR « [Rayan] benchmarks » |
-| 01/12/2026 | Comparaison des estimateurs | script, tableau CSV, figure (simulation seulement) | 6 (budget) | PR « [Rayan] benchmarks » |
-| 01/12/2026 | Tests unitaires | `tests/test_benchmarks.py` | 3 (budget) | PR « [Rayan] benchmarks » |
-| 01/12/2026 | Rédaction de la partie du compte rendu | `reports/contrib/rayan.md` | 4 (budget) | PR « [Rayan] benchmarks » |
+| 01/12/2026 | R/S classique et R/S modifié de Lo | `hurst_rs`, `lo_statistic` | 8 (budget) | PR #3 |
+| 01/12/2026 | Périodogramme (GPH) | `hurst_gph`, `gph_regression` | 7 (budget) | PR #3 |
+| 01/12/2026 | DFA ou ondelettes | `hurst_dfa` (ondelettes non faites) | 5 (budget) | PR #3 |
+| 01/12/2026 | Comparaison des estimateurs | script, tableau CSV, figure (simulation seulement) | 6 (budget) | PR #3 |
+| 01/12/2026 | Tests unitaires | `tests/test_benchmarks.py` | 3 (budget) | PR #3 |
+| 01/12/2026 | Rédaction de la partie du compte rendu | `reports/contrib/rayan.md` | 4 (budget) | PR #3 |
 | À venir | Revue de code croisée | pas encore faite | 2 (budget) | aucune à ce jour |
 | | **Total budgété** | | **35** | |
 

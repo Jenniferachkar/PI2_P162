@@ -12,7 +12,7 @@ On code des estimateurs du paramètre de Hurst H du mouvement brownien fractionn
 1. la méthode centrale, les variations discrètes de Coeurjolly (2000, §4.5.2), avec k = 2 et les filtres a1 = (-1, 1) et a2 = (-1, 2, -1) ;
 2. des estimateurs de comparaison (R/S, R/S modifié de Lo, GPH, DFA).
 
-On les valide d'abord sur du fBm simulé (H connu), puis on les applique aux données journalières Bloomberg (prix, rendements, |r|, r², variance réalisée), en attendant les données LOBSTER.
+On les valide d'abord sur du fBm simulé (H connu), puis on les applique aux données journalières Bloomberg (prix, rendements, |r|, r², variance réalisée), en attendant les données LOBSTER. Tant que l'export Bloomberg n'est pas fait, on utilise des données gratuites Yahoo Finance au même format (`python scripts/download_free_data.py`).
 En parallèle, on étudie l'ACF/PACF des séries, en lien avec l'article de Cont (2005).
 
 ## Installation
