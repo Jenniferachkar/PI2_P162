@@ -204,8 +204,15 @@ def test_permutation(
 
 
 def _sur_increments(estimateur: Callable, increments: np.ndarray) -> float:
-    """Applique un estimateur de trajectoire à des incréments."""
-    return estimateur(np.cumsum(increments))
+    """Applique un estimateur de trajectoire à des incréments.
+
+    On retire la moyenne avant de cumuler : |r| et r² sont de moyenne > 0, et leur
+    somme cumulée aurait alors une tendance linéaire que le filtre a1 n'élimine pas
+    (H tiré vers 1 : 0,90 au lieu de 0,5 sur un bruit blanc |z|). R/S et DFA
+    centrent déjà ; a2 n'est pas touché (il élimine les tendances linéaires).
+    """
+    increments = np.asarray(increments, dtype=float)
+    return estimateur(np.cumsum(increments - increments.mean()))
 
 
 def analyser_serie(nom: str, prix: pd.DataFrame, n_perm: int, seed: int = SEED) -> list[dict]:
