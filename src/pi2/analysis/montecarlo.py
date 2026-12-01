@@ -112,11 +112,23 @@ def sigma2_asymptotique(
 
 def asym_std(
     H: float, N: int, filt: str | Sequence[float] = "a1", L: int = TRONCATURE,
-    correction_queue: bool = False,
+    correction_queue: bool = False, correction_n_fini: bool = False,
 ) -> float:
-    """Écart-type asymptotique sigma / (sqrt(N) log N) des estimateurs 1 (a1) et 2 (a2)."""
+    """Écart-type asymptotique sigma / (sqrt(N) log N) des estimateurs 1 (a1) et 2 (a2).
+
+    correction_n_fini=True : méthode delta sans négliger la dérivée de pi^a_H(0).
+    L'estimateur résout log S_N = log c(H) - 2H log N avec c(H) = pi^a_H(0) ; la
+    pente exacte en H est 2 log N - c'(H)/c(H), et non 2 log N. Pour a1, c = 1 et
+    rien ne change ; pour a2, c(H) = 4 - 4^H et la correction réduit l'écart-type
+    de 5 % (H = 0,1) à 25 % (H = 0,8) quand N = 500. Elle disparaît quand N -> infini.
+    """
     s2 = sigma2_asymptotique(H, filt, L, correction_queue)
-    return float(np.sqrt(s2) / (np.sqrt(N) * np.log(N)))
+    pente = 2 * np.log(N)
+    if correction_n_fini:
+        h = 1e-5
+        dlog_c = (np.log(pi_filtre(0.0, H + h, filt)) - np.log(pi_filtre(0.0, H - h, filt))) / (2 * h)
+        pente = pente - dlog_c
+    return float(2 * np.sqrt(s2) / (np.sqrt(N) * abs(pente)))
 
 
 def asym_std_fn(filt: str, **kwargs) -> Callable[[float, int], float]:
