@@ -17,6 +17,8 @@ from pi2.analysis.montecarlo import (
     asym_std,
     asym_std_fn,
     monte_carlo,
+    simulate_estimates,
+    summarize,
     ordre_filtre,
     pi_filtre,
     rho_filtre,
@@ -99,7 +101,7 @@ def test_colonnes_et_forme():
     assert isinstance(df, pd.DataFrame)
     assert list(df.columns[: len(COLONNES)]) == COLONNES
     assert len(df) == 4
-    assert set(df.attrs["estimates"]) == {(0.3, 128), (0.3, 256), (0.7, 128), (0.7, 256)}
+    assert set(zip(df.H_true, df.N)) == {(0.3, 128), (0.3, 256), (0.7, 128), (0.7, 256)}
     assert df["asym_std"].isna().all()  # pas de fonction asymptotique fournie
 
 
@@ -116,7 +118,7 @@ def test_reproductible_et_independant_de_l_ordre():
 def test_coherence_des_statistiques():
     df = monte_carlo(estimateur_a1_jouet, [0.4], [300], n_rep=30)
     ligne = df.iloc[0]
-    est = df.attrs["estimates"][(0.4, 300)]
+    est = simulate_estimates(estimateur_a1_jouet, [0.4], [300], n_rep=30)[(0.4, 300)]
     assert ligne["mean"] == pytest.approx(est.mean())
     assert ligne["bias"] == pytest.approx(est.mean() - 0.4)
     assert ligne["std"] == pytest.approx(est.std(ddof=1))
@@ -159,6 +161,17 @@ def test_stub_non_implemente_remonte():
 
     with pytest.raises(NotImplementedError):
         monte_carlo(stub, [0.5], [64], n_rep=2)
+
+
+def test_concat_de_plusieurs_resultats():
+    a = monte_carlo(estimateur_a1_jouet, [0.5], [64], n_rep=3)
+    b = monte_carlo(estimateur_a1_jouet, [0.6], [64], n_rep=3)
+    assert len(pd.concat([a, b])) == 2
+
+
+def test_summarize_ignore_les_nan():
+    df = summarize({(0.5, 100): np.array([0.4, np.nan, 0.6])})
+    assert df["n_ok"].iloc[0] == 2 and df["mean"].iloc[0] == pytest.approx(0.5)
 
 
 def test_n_rep_invalide():
