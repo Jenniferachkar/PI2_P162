@@ -107,11 +107,11 @@ def _cov_log_s(H: float, a: np.ndarray, M: int, L: int = 500) -> np.ndarray:
 
 
 def _secours_H_C(x: np.ndarray, filt: str = "a1", M: int = 5, weighted: bool = False) -> tuple[float, float]:
-    """Estimateurs 3 et 4 : régression de log S_N(a^m) sur log m (pente 2H).
+    """Estimateurs 3 (filtre a1) et 4 (filtre a2) : régression de log S_N(a^m) sur log m (pente 2H).
 
-    weighted=False : moindres carrés ordinaires (estimateur 3) ;
+    weighted=False : moindres carrés ordinaires ;
     weighted=True : moindres carrés généralisés avec la covariance asymptotique
-    des log S_N(a^m), calculée en H estimé par l'estimateur 3 (estimateur 4).
+    des log S_N(a^m), calculée au H donné par la régression ordinaire.
     """
     a = vd.FILTERS[filt]
     N = len(x)
@@ -149,9 +149,11 @@ def choisir_estimateurs() -> tuple[dict[str, tuple[Callable, str | None]], str]:
         "1 (a1, C connu)": (lambda x: known(x, "a1"), "a1"),
         "2 (a2, C connu)": (lambda x: known(x, "a2"), "a2"),
     }
-    for filt in ("a1", "a2"):
-        estimateurs[f"3 ({filt}, MCO, M=5)"] = (lambda x, f=filt: reg(x, f, 5, False)[0], None)
-        estimateurs[f"4 ({filt}, pondéré, M=5)"] = (lambda x, f=filt: reg(x, f, 5, True)[0], None)
+    # numérotation du contrat d'équipe : estimateur 3 = régression avec a1, estimateur 4 = avec a2,
+    # chacun en moindres carrés ordinaires (MCO) ou pondérés
+    for num, filt in (("3", "a1"), ("4", "a2")):
+        estimateurs[f"{num} ({filt}, MCO, M=5)"] = (lambda x, f=filt: reg(x, f, 5, False)[0], None)
+        estimateurs[f"{num} ({filt}, pondéré, M=5)"] = (lambda x, f=filt: reg(x, f, 5, True)[0], None)
     return estimateurs, source
 
 
