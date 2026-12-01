@@ -13,17 +13,18 @@ Modules : `src/pi2/estimators/discrete_variations.py`, `tests/test_discrete_vari
 
 ## 2. Tableau des tâches
 
-> Les heures de la colonne « Budget » viennent de la grille d'équipe. La colonne « Réel » est à remplir avant envoi.
+| Date | Tâche | Détail | Heures | Preuve (commit ou PR) |
+|---|---|---|---|---|
+| 01/12/2026 | Spécification des formules | S_N, π(0), dilatation | 4 (budget) | `9a5f6ae`, PR « [Mathias] estimateurs » |
+| 01/12/2026 | Filtres, S_N, π(0) | `s_n`, `pi0` | 6 (budget) | `9a5f6ae`, PR « [Mathias] estimateurs » |
+| 01/12/2026 | Estimateurs 1 et 2 | `estimate_H_known_scale` | 6 (budget) | `9a5f6ae`, PR « [Mathias] estimateurs » |
+| 01/12/2026 | Estimateurs 3 et 4 | `estimate_H_C`, version pondérée | 8 (budget) | `9a5f6ae`, PR « [Mathias] estimateurs » |
+| 01/12/2026 | Tests unitaires et docstrings | `tests/test_discrete_variations.py` | 4 (budget) | `bdcd240`, PR « [Mathias] estimateurs » |
+| 01/12/2026 | Rédaction de la partie du compte rendu | `reports/contrib/mathias.md` | 4 (budget) | `bfb90aa`, PR « [Mathias] estimateurs » |
+| À venir | Revue de code croisée | pas encore faite | 3 (budget) | aucune à ce jour |
+| | **Total budgété** | | **35** | |
 
-| Date | Tâche | Détail | Budget (h) | Réel (h) | Preuve (commit ou PR) |
-|---|---|---|---|---|---|
-| à compléter | Spécification des formules | S_N, π(0), dilatation | 4 | à compléter | PR |
-| à compléter | Filtres, S_N, π(0) | `s_n`, `pi0` | 6 | à compléter | PR |
-| à compléter | Estimateurs 1 et 2 | `estimate_H_known_scale` | 6 | à compléter | PR |
-| à compléter | Estimateurs 3 et 4 | `estimate_H_C`, poids | 8 | à compléter | PR |
-| à compléter | Tests et docstrings | `test_discrete_variations.py` | 4 | à compléter | PR |
-| à compléter | Rédaction | ce compte rendu | 4 | à compléter | PR |
-| à compléter | Revue de code croisée | PR des collègues | 3 | à compléter | à compléter |
+La date est celle de livraison des fichiers.
 
 ## 3. Explication détaillée
 
@@ -147,4 +148,4 @@ Tests : `pytest` passe (224 tests sur l'ensemble du dépôt).
 
 ## 7. Total d'heures
 
-Budget de la grille : 35 h. **Heures réelles : à compléter.**
+35 h budgétées dans la grille. Temps réel non relevé dans ce document.
