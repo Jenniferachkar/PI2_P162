@@ -135,6 +135,61 @@ def _premier_element(valeur) -> float:
     return float(valeur)
 
 
+def simulate_estimates(
+    estimator_fn: Callable,
+    H_list,
+    N_list,
+    n_rep: int,
+    seed: int = 0,
+    C: float = 1.0,
+    simulator: Callable[..., np.ndarray] = simulate_fbm,
+) -> dict[tuple[float, int], np.ndarray]:
+    """Estimations brutes : dict (H, N) -> tableau des n_rep estimations de H.
+
+    Chaque (H, N) reçoit des graines dérivées de (seed, H, N) par SeedSequence :
+    le résultat est reproductible, ne dépend pas de l'ordre des listes, et deux
+    estimateurs lancés avec la même graine voient exactement les mêmes trajectoires.
+    Une estimation qui lève ValueError / ArithmeticError ou qui n'est pas finie
+    vaut NaN. NotImplementedError (stub d'un collègue) n'est pas interceptée.
+    """
+    if n_rep < 1:
+        raise ValueError("n_rep doit être >= 1")
+    brutes: dict[tuple[float, int], np.ndarray] = {}
+    for H in H_list:
+        for N in N_list:
+            ss = np.random.SeedSequence([seed, int(round(float(H) * 1e6)), int(N)])
+            estimations = np.full(n_rep, np.nan)
+            for k, g in enumerate(ss.generate_state(n_rep)):
+                x = simulator(int(N), float(H), C, int(g))
+                try:
+                    estimations[k] = _premier_element(estimator_fn(x))
+                except (ValueError, ArithmeticError):
+                    pass
+            brutes[(float(H), int(N))] = estimations
+    return brutes
+
+
+def summarize(
+    estimates: dict[tuple[float, int], np.ndarray],
+    asym_std_fn: Callable[[float, int], float] | None = None,
+) -> pd.DataFrame:
+    """Résume les estimations brutes : une ligne par (H, N), colonnes COLONNES + n_ok."""
+    lignes = []
+    for (H, N), est in estimates.items():
+        ok = est[np.isfinite(est)]
+        lignes.append({
+            "H_true": H,
+            "N": N,
+            "mean": ok.mean() if ok.size else np.nan,
+            "bias": ok.mean() - H if ok.size else np.nan,
+            "std": ok.std(ddof=1) if ok.size > 1 else np.nan,
+            "rmse": np.sqrt(np.mean((ok - H) ** 2)) if ok.size else np.nan,
+            "asym_std": asym_std_fn(H, N) if asym_std_fn else np.nan,
+            "n_ok": int(ok.size),
+        })
+    return pd.DataFrame(lignes, columns=COLONNES + ["n_ok"])
+
+
 def monte_carlo(
     estimator_fn: Callable,
     H_list,
@@ -152,9 +207,7 @@ def monte_carlo(
     estimator_fn : callable trajectoire x -> H (float) ou -> (H, C) ; x[i] = B(i/N)
     H_list, N_list : valeurs de H et de N à tester
     n_rep : nombre de répétitions par couple (H, N)
-    seed : graine globale ; chaque (H, N) reçoit des graines dérivées
-        (SeedSequence), donc le résultat est reproductible et ne dépend pas de
-        l'ordre des listes
+    seed : graine globale (voir simulate_estimates)
     asym_std_fn : (H, N) -> écart-type asymptotique théorique ; NaN si absent
     C : échelle du fBm simulé (C = 1 pour les estimateurs 1 et 2)
     simulator : simulateur (n, H, C, seed) -> trajectoire, Wood-Chan par défaut
@@ -162,46 +215,8 @@ def monte_carlo(
     Retour
     ------
     DataFrame, une ligne par (H, N), colonnes H_true, N, mean, bias, std, rmse,
-    asym_std, puis n_ok (nombre d'estimations finies). Les estimations brutes
-    sont dans ``df.attrs["estimates"]`` : dict (H, N) -> np.ndarray.
-    Une estimation qui lève une exception ou n'est pas finie est ignorée
-    (comptée dans n_ok).
+    asym_std, puis n_ok (nombre d'estimations finies, les autres sont ignorées).
+    Pour les estimations brutes (histogrammes), utiliser simulate_estimates.
     """
-    if n_rep < 1:
-        raise ValueError("n_rep doit être >= 1")
-    lignes = []
-    brutes: dict[tuple[float, int], np.ndarray] = {}
-    for H in H_list:
-        for N in N_list:
-            # graine dérivée de (seed, H, N) : indépendante de la position dans les listes
-            ss = np.random.SeedSequence([seed, int(round(float(H) * 1e6)), int(N)])
-            graines = ss.generate_state(n_rep)
-            estimations = np.full(n_rep, np.nan)
-            for k, g in enumerate(graines):
-                x = simulator(int(N), float(H), C, int(g))
-                try:
-                    estimations[k] = _premier_element(estimator_fn(x))
-                except (ValueError, FloatingPointError, ArithmeticError):
-                    pass
-            ok = estimations[np.isfinite(estimations)]
-            brutes[(float(H), int(N))] = ok
-            if ok.size:
-                biais = ok.mean() - H
-                ecart = ok.std(ddof=1) if ok.size > 1 else np.nan
-                rmse = np.sqrt(np.mean((ok - H) ** 2))
-                moyenne = ok.mean()
-            else:
-                moyenne = biais = ecart = rmse = np.nan
-            lignes.append({
-                "H_true": float(H),
-                "N": int(N),
-                "mean": moyenne,
-                "bias": biais,
-                "std": ecart,
-                "rmse": rmse,
-                "asym_std": asym_std_fn(float(H), int(N)) if asym_std_fn else np.nan,
-                "n_ok": int(ok.size),
-            })
-    df = pd.DataFrame(lignes, columns=COLONNES + ["n_ok"])
-    df.attrs["estimates"] = brutes
-    return df
+    brutes = simulate_estimates(estimator_fn, H_list, N_list, n_rep, seed, C, simulator)
+    return summarize(brutes, asym_std_fn)
