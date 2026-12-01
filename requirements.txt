@@ -1,7 +1,7 @@
 # dépendances du projet (même chose que dans pyproject.toml)
 # installation : pip install -r requirements.txt
 numpy
-pandas
+pandas>=2.0
 scipy
 matplotlib
 statsmodels
