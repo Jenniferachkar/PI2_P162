@@ -6,6 +6,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from scipy.stats import linregress
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))  # comme les autres scripts : marche sans pip install -e .
 from pi2.analysis.acf import acf, confidence_band, ljung_box, plot_acf_pacf
 from pi2.data.bloomberg import load_bloomberg_csv, compute_returns, volatility_proxies
 
@@ -26,6 +28,11 @@ def _load(path: Path) -> pd.Series:
         p = p[~p.index.duplicated(keep='last')].sort_index().dropna()
         if (p<=0).any(): raise ValueError('Prix non positifs')
         return np.log(p).diff().dropna()
+
+
+def _source(path: Path) -> str:
+    """Source des données d'après le nom du fichier (les fichiers *_yahoo viennent de download_free_data.py)."""
+    return 'Yahoo Finance (gratuit) et non Bloomberg' if 'yahoo' in path.stem.lower() else 'Bloomberg'
 
 
 def _simulate() -> pd.Series:
@@ -62,7 +69,7 @@ def analyse(r: pd.Series, name: str, source: str, output: Path, nlags: int) -> l
 
 
 def main() -> None:
-    parser=argparse.ArgumentParser(description=__doc__); parser.add_argument('--simulate',action='store_true'); parser.add_argument('--source',default='Bloomberg (à confirmer)'); parser.add_argument('--data',type=Path,default=Path('data/raw')); parser.add_argument('--output',type=Path,default=Path('reports')); parser.add_argument('--nlags',type=int,default=60); args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__); parser.add_argument('--simulate',action='store_true'); parser.add_argument('--source',default=None,help='source affichée ; par défaut déduite du nom du fichier (*_yahoo = Yahoo Finance)'); parser.add_argument('--data',type=Path,default=Path('data/raw')); parser.add_argument('--output',type=Path,default=Path('reports')); parser.add_argument('--nlags',type=int,default=60); args=parser.parse_args()
     if args.nlags<2: parser.error('--nlags doit être >= 2')
     (args.output/'figures').mkdir(parents=True,exist_ok=True)
     rows=[]
@@ -70,7 +77,7 @@ def main() -> None:
     else:
         paths=sorted(p for p in args.data.iterdir() if p.suffix.lower() in ('.csv','.xlsx'))
         if not paths: parser.error('Aucune donnée : utiliser --simulate ou fournir des CSV')
-        for path in paths: rows.extend(analyse(_load(path),path.stem,args.source,args.output,args.nlags))
+        for path in paths: rows.extend(analyse(_load(path),path.stem,args.source or _source(path),args.output,args.nlags))
     dest=args.output/('ilyasse_acf_simulation.csv' if args.simulate else 'ilyasse_acf_resultats.csv'); pd.DataFrame(rows).to_csv(dest,index=False); print(dest)
 
 
