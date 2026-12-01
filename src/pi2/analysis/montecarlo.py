@@ -1,21 +1,207 @@
-"""Validation Monte Carlo des estimateurs (biais, écart-type, RMSE).
+"""Validation Monte Carlo des estimateurs de H (biais, écart-type, RMSE) et variance asymptotique.
 
 Responsable : Alexis.
-STUB créé par Jennifer pour le squelette du dépôt.
+
+Deux parties :
+
+1. ``monte_carlo`` : pour chaque couple (H, N), simule n_rep trajectoires de fBm
+   (Wood-Chan, ``pi2.fbm.simulation``), applique l'estimateur et résume les
+   estimations (moyenne, biais, écart-type, RMSE).
+2. La variance asymptotique des estimateurs 1 et 2 de Coeurjolly (2000, §4.5.2) :
+       sqrt(N) log N (H_hat - H)  ->  N(0, sigma^2),
+       sigma^2 = 1/2 sum_{i in Z} rho(i)^2,   rho(i) = pi^a(i) / pi^a(0),
+       pi^a(i) proportionnel à -1/2 sum_{q,r} a_q a_r |q - r + i|^(2H).
+   Le facteur C^2 N^(-2H) de pi^a se simplifie dans rho : rho ne dépend que de H et du filtre.
 """
 
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Sequence
 
+import numpy as np
 import pandas as pd
+
+from pi2.estimators.discrete_variations import FILTERS
+from pi2.fbm.simulation import simulate_fbm
+
+COLONNES = ["H_true", "N", "mean", "bias", "std", "rmse", "asym_std"]
+
+# troncature par défaut de la somme sur i (voir sigma2_asymptotique)
+TRONCATURE = 1000
+
+
+# ---------------------------------------------------------------------------
+# variance asymptotique
+# ---------------------------------------------------------------------------
+
+def _filtre(filt: str | Sequence[float]) -> np.ndarray:
+    """Renvoie le filtre sous forme de tableau (accepte "a1", "a2" ou des coefficients)."""
+    if isinstance(filt, str):
+        if filt not in FILTERS:
+            raise ValueError(f"filtre inconnu : {filt!r} (attendu : {list(FILTERS)})")
+        return np.asarray(FILTERS[filt], dtype=float)
+    return np.asarray(filt, dtype=float)
+
+
+def ordre_filtre(a: np.ndarray) -> int:
+    """Ordre p du filtre : nombre de moments nuls (sum a_q q^j = 0 pour j < p)."""
+    q = np.arange(len(a), dtype=float)
+    p = 0
+    while p < len(a) and abs(np.sum(a * q**p)) < 1e-12:
+        p += 1
+    return p
+
+
+def pi_filtre(i: np.ndarray | float, H: float, filt: str | Sequence[float] = "a1") -> np.ndarray:
+    """pi^a(i) = -1/2 sum_{q,r} a_q a_r |q - r + i|^(2H), sans le facteur C^2 N^(-2H).
+
+    C'est la covariance (à ce facteur près) entre V^a(j) et V^a(j+i), où V^a est
+    la série filtrée de la trajectoire.
+    """
+    a = _filtre(filt)
+    i = np.asarray(i, dtype=float)
+    ecarts = np.subtract.outer(np.arange(len(a)), np.arange(len(a))).ravel()
+    poids = np.outer(a, a).ravel()
+    return -0.5 * np.sum(poids * np.abs(i[..., None] + ecarts) ** (2 * H), axis=-1)
+
+
+def rho_filtre(i: np.ndarray | float, H: float, filt: str | Sequence[float] = "a1") -> np.ndarray:
+    """Corrélation rho(i) = pi^a(i) / pi^a(0) de la série filtrée."""
+    return pi_filtre(i, H, filt) / pi_filtre(0.0, H, filt)
+
+
+def sigma2_asymptotique(
+    H: float,
+    filt: str | Sequence[float] = "a1",
+    L: int = TRONCATURE,
+    correction_queue: bool = False,
+) -> float:
+    """sigma^2 = 1/2 sum_{|i| <= L} rho(i)^2 (variance asymptotique des estimateurs 1 et 2).
+
+    Choix de la troncature L = 1000 : pour un filtre d'ordre p, rho(i) décroît
+    comme |i|^(2H - 2p). Les termes négligés valent donc environ
+    rho(L)^2 L / (4p - 4H - 1) :
+    - pour a2 (p = 2), rho(i)^2 ~ i^(4H-8) et le reste est < 1e-9 dès L = 1000 :
+      la troncature est sans effet ;
+    - pour a1 (p = 1) et H <= 1/2, le reste est < 1e-6 ;
+    - pour a1 et 1/2 < H < 3/4, la série converge très lentement (reste en
+      L^(4H-3)) : à H = 0,7 on obtient 0,866 avec L = 1000 contre 0,964 à la
+      limite. ``correction_queue=True`` ajoute ce reste (approximation intégrale) ;
+    - pour a1 et H >= 3/4 la série diverge : la normalisation sqrt(N) log N n'est
+      plus la bonne et on renvoie +inf.
+
+    Paramètres
+    ----------
+    H : paramètre de Hurst
+    filt : "a1", "a2" ou coefficients du filtre
+    L : troncature de la somme
+    correction_queue : ajoute l'estimation du reste sum_{|i| > L} rho(i)^2
+    """
+    a = _filtre(filt)
+    p = ordre_filtre(a)
+    if 4 * p - 4 * H - 1 <= 0:
+        return float("inf")
+    i = np.arange(-L, L + 1, dtype=float)
+    r = rho_filtre(i, H, a)
+    somme = float(np.sum(r**2))
+    if correction_queue:
+        # sum_{i > L} rho(L)^2 (i/L)^(4H - 4p) ≈ rho(L)^2 L / (4p - 4H - 1), des deux côtés
+        somme += 2.0 * r[-1] ** 2 * L / (4 * p - 4 * H - 1)
+    return 0.5 * somme
+
+
+def asym_std(
+    H: float, N: int, filt: str | Sequence[float] = "a1", L: int = TRONCATURE,
+    correction_queue: bool = False,
+) -> float:
+    """Écart-type asymptotique sigma / (sqrt(N) log N) des estimateurs 1 (a1) et 2 (a2)."""
+    s2 = sigma2_asymptotique(H, filt, L, correction_queue)
+    return float(np.sqrt(s2) / (np.sqrt(N) * np.log(N)))
+
+
+def asym_std_fn(filt: str, **kwargs) -> Callable[[float, int], float]:
+    """Fonction (H, N) -> écart-type asymptotique, à passer à ``monte_carlo``."""
+    return lambda H, N: asym_std(H, N, filt, **kwargs)
+
+
+# ---------------------------------------------------------------------------
+# Monte Carlo
+# ---------------------------------------------------------------------------
+
+def _premier_element(valeur) -> float:
+    """L'estimateur peut renvoyer H ou (H, C) : on garde H."""
+    if isinstance(valeur, (tuple, list, np.ndarray)) and np.ndim(valeur) > 0:
+        valeur = valeur[0]
+    return float(valeur)
 
 
 def monte_carlo(
-    estimator_fn: Callable, H_list, N_list, n_rep: int, seed: int = 0
+    estimator_fn: Callable,
+    H_list,
+    N_list,
+    n_rep: int,
+    seed: int = 0,
+    asym_std_fn: Callable[[float, int], float] | None = None,
+    C: float = 1.0,
+    simulator: Callable[..., np.ndarray] = simulate_fbm,
 ) -> pd.DataFrame:
     """Lance n_rep simulations pour chaque (H, N) et résume l'estimateur.
 
-    Colonnes du résultat : H_true, N, mean, bias, std, rmse, asym_std
+    Paramètres
+    ----------
+    estimator_fn : callable trajectoire x -> H (float) ou -> (H, C) ; x[i] = B(i/N)
+    H_list, N_list : valeurs de H et de N à tester
+    n_rep : nombre de répétitions par couple (H, N)
+    seed : graine globale ; chaque (H, N) reçoit des graines dérivées
+        (SeedSequence), donc le résultat est reproductible et ne dépend pas de
+        l'ordre des listes
+    asym_std_fn : (H, N) -> écart-type asymptotique théorique ; NaN si absent
+    C : échelle du fBm simulé (C = 1 pour les estimateurs 1 et 2)
+    simulator : simulateur (n, H, C, seed) -> trajectoire, Wood-Chan par défaut
+
+    Retour
+    ------
+    DataFrame, une ligne par (H, N), colonnes H_true, N, mean, bias, std, rmse,
+    asym_std, puis n_ok (nombre d'estimations finies). Les estimations brutes
+    sont dans ``df.attrs["estimates"]`` : dict (H, N) -> np.ndarray.
+    Une estimation qui lève une exception ou n'est pas finie est ignorée
+    (comptée dans n_ok).
     """
-    raise NotImplementedError("monte_carlo : à implémenter par Alexis")
+    if n_rep < 1:
+        raise ValueError("n_rep doit être >= 1")
+    lignes = []
+    brutes: dict[tuple[float, int], np.ndarray] = {}
+    for H in H_list:
+        for N in N_list:
+            # graine dérivée de (seed, H, N) : indépendante de la position dans les listes
+            ss = np.random.SeedSequence([seed, int(round(float(H) * 1e6)), int(N)])
+            graines = ss.generate_state(n_rep)
+            estimations = np.full(n_rep, np.nan)
+            for k, g in enumerate(graines):
+                x = simulator(int(N), float(H), C, int(g))
+                try:
+                    estimations[k] = _premier_element(estimator_fn(x))
+                except (ValueError, FloatingPointError, ArithmeticError):
+                    pass
+            ok = estimations[np.isfinite(estimations)]
+            brutes[(float(H), int(N))] = ok
+            if ok.size:
+                biais = ok.mean() - H
+                ecart = ok.std(ddof=1) if ok.size > 1 else np.nan
+                rmse = np.sqrt(np.mean((ok - H) ** 2))
+                moyenne = ok.mean()
+            else:
+                moyenne = biais = ecart = rmse = np.nan
+            lignes.append({
+                "H_true": float(H),
+                "N": int(N),
+                "mean": moyenne,
+                "bias": biais,
+                "std": ecart,
+                "rmse": rmse,
+                "asym_std": asym_std_fn(float(H), int(N)) if asym_std_fn else np.nan,
+                "n_ok": int(ok.size),
+            })
+    df = pd.DataFrame(lignes, columns=COLONNES + ["n_ok"])
+    df.attrs["estimates"] = brutes
+    return df
