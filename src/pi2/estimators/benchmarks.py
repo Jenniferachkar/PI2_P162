@@ -238,3 +238,80 @@ def lo_statistic(increments: np.ndarray, q: int | None = None) -> tuple[float, i
     if not rs.size:
         raise ValueError("variance de long terme nulle : statistique non définie")
     return float(rs[0] / np.sqrt(x.size)), q
+
+
+# ---------------------------------------------------------------------------
+# adaptateurs au format de estimate_hurst (phase multi-actifs, janvier 2027)
+# ---------------------------------------------------------------------------
+# Mathias branche ces deux fonctions dans pi2.estimators.api.estimate_hurst
+# (méthodes "rs" et "gph"). Format commun : dict(H, C, ci_low, ci_high, n).
+# C n'a pas de sens pour R/S et GPH : NaN.
+
+ENTREES = ("increments", "path")
+
+
+def _vers_increments(x: np.ndarray, input: str) -> np.ndarray:
+    """Les estimateurs de ce fichier travaillent sur les incréments : on différencie un chemin."""
+    if input not in ENTREES:
+        raise ValueError(f"input doit valoir {ENTREES}, pas {input!r}")
+    x = np.asarray(x, dtype=float)
+    return np.diff(x) if input == "path" else x
+
+
+def ic_sous_echantillons(
+    estimateur, increments: np.ndarray, n_blocs: int = 5, alpha: float = 0.05
+) -> tuple[float, float]:
+    """Intervalle de confiance approché par sous-échantillons contigus.
+
+    On coupe la série en n_blocs morceaux consécutifs, on estime H sur chacun, et on
+    prend moyenne ± t_{n_blocs-1} * écart-type / racine(n_blocs), centré sur le H de la
+    série complète. Simple et sans hypothèse de loi, mais un peu large (chaque bloc est
+    plus court, donc plus bruité) et les blocs ne sont pas indépendants si H > 0,5.
+    Renvoie (NaN, NaN) si les blocs sont trop courts pour l'estimateur.
+    """
+    from scipy.stats import t as loi_t
+
+    x = np.asarray(increments, dtype=float)
+    taille = x.size // n_blocs
+    if n_blocs < 2 or taille < LONGUEUR_MIN:
+        return float("nan"), float("nan")
+    valeurs = []
+    for k in range(n_blocs):
+        try:
+            valeurs.append(float(estimateur(x[k * taille : (k + 1) * taille])))
+        except ValueError:
+            continue
+    if len(valeurs) < 2:
+        return float("nan"), float("nan")
+    centre = float(estimateur(x))
+    demi = loi_t.ppf(1 - alpha / 2, len(valeurs) - 1) * np.std(valeurs, ddof=1) / np.sqrt(len(valeurs))
+    return float(centre - demi), float(centre + demi)
+
+
+def resultat_rs(
+    x: np.ndarray,
+    input: str = "increments",
+    modified: bool = False,
+    q: int | None = None,
+    n_blocs: int = 5,
+    alpha: float = 0.05,
+) -> dict:
+    """hurst_rs au format de estimate_hurst ; IC par sous-échantillons (pas de loi asymptotique simple)."""
+    inc = _valider(_vers_increments(x, input))
+    estimateur = lambda y: hurst_rs(y, modified=modified, q=q)  # noqa: E731
+    bas, haut = ic_sous_echantillons(estimateur, inc, n_blocs, alpha)
+    return {"H": estimateur(inc), "C": float("nan"), "ci_low": bas, "ci_high": haut, "n": int(inc.size)}
+
+
+def resultat_gph(
+    x: np.ndarray, input: str = "increments", power: float = 0.5, alpha: float = 0.05
+) -> dict:
+    """hurst_gph au format de estimate_hurst ; IC asymptotique normal de d (Geweke et Porter-Hudak)."""
+    from scipy.stats import norm
+
+    inc = _vers_increments(x, input)
+    d, ecart_type = gph_regression(inc, power)
+    z = norm.ppf(1 - alpha / 2)
+    H = d + 0.5
+    return {"H": float(H), "C": float("nan"), "ci_low": float(H - z * ecart_type),
+            "ci_high": float(H + z * ecart_type), "n": int(np.asarray(inc).size)}
