@@ -1,0 +1,199 @@
+asset,series,method,H,ci_low,ci_high,n,start,end,H_true,C,ci_method,status,note
+EURUSD,simple,cv1,0.67521,0.67107,0.67935,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+EURUSD,simple,cv2,0.65606,0.65252,0.65959,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+EURUSD,simple,cv3,0.47748,0.45259,0.50173,2600,2016-12-26,2026-12-11,0.50000,0.21118,bootstrap,ok,
+EURUSD,simple,cv4,0.45590,0.42224,0.48961,2600,2016-12-26,2026-12-11,0.50000,0.17673,bootstrap,ok,
+EURUSD,simple,rs,0.56197,0.52035,0.60478,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+EURUSD,simple,gph,0.39452,0.26946,0.65366,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+EURUSD,log,cv1,0.67518,0.67104,0.67932,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+EURUSD,log,cv2,0.65602,0.65249,0.65956,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+EURUSD,log,cv3,0.47733,0.45239,0.50161,2600,2016-12-26,2026-12-11,0.50000,0.21098,bootstrap,ok,
+EURUSD,log,cv4,0.45582,0.42216,0.48949,2600,2016-12-26,2026-12-11,0.50000,0.17667,bootstrap,ok,
+EURUSD,log,rs,0.56169,0.52023,0.60455,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+EURUSD,log,gph,0.39286,0.26813,0.65345,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+EURUSD,vol,cv1,0.38029,0.37673,0.38386,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+EURUSD,vol,cv2,0.38764,0.38352,0.39176,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+EURUSD,vol,cv3,0.47563,0.45327,0.50202,2580,2017-01-23,2026-12-11,,2.12180,bootstrap,ok,
+EURUSD,vol,cv4,0.47345,0.44518,0.51103,2580,2017-01-23,2026-12-11,,2.07793,bootstrap,ok,
+EURUSD,vol,rs,0.44143,0.46495,0.54337,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+EURUSD,vol,gph,-0.48406,0.08180,0.46567,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+XAU,simple,cv1,0.59962,0.59603,0.60321,2600,2016-12-26,2026-12-11,0.52000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+XAU,simple,cv2,0.59072,0.58703,0.59442,2600,2016-12-26,2026-12-11,0.52000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+XAU,simple,cv3,0.51131,0.48797,0.53657,2600,2016-12-26,2026-12-11,0.52000,0.49842,bootstrap,ok,
+XAU,simple,cv4,0.52343,0.48400,0.55907,2600,2016-12-26,2026-12-11,0.52000,0.55203,bootstrap,ok,
+XAU,simple,rs,0.55961,0.50622,0.59810,2600,2016-12-26,2026-12-11,0.52000,,bootstrap,ok,
+XAU,simple,gph,0.49071,0.21501,0.64666,2600,2016-12-26,2026-12-11,0.52000,,bootstrap,ok,
+XAU,log,cv1,0.59956,0.59597,0.60315,2600,2016-12-26,2026-12-11,0.52000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+XAU,log,cv2,0.59068,0.58699,0.59438,2600,2016-12-26,2026-12-11,0.52000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+XAU,log,cv3,0.51143,0.48796,0.53673,2600,2016-12-26,2026-12-11,0.52000,0.49910,bootstrap,ok,
+XAU,log,cv4,0.52370,0.48428,0.55934,2600,2016-12-26,2026-12-11,0.52000,0.55353,bootstrap,ok,
+XAU,log,rs,0.55992,0.50599,0.59810,2600,2016-12-26,2026-12-11,0.52000,,bootstrap,ok,
+XAU,log,gph,0.49012,0.21506,0.64853,2600,2016-12-26,2026-12-11,0.52000,,bootstrap,ok,
+XAU,vol,cv1,0.39079,0.38724,0.39434,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+XAU,vol,cv2,0.39778,0.39368,0.40188,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+XAU,vol,cv3,0.49358,0.47150,0.51657,2580,2017-01-23,2026-12-11,,2.24102,bootstrap,ok,
+XAU,vol,cv4,0.49913,0.46442,0.53136,2580,2017-01-23,2026-12-11,,2.34829,bootstrap,ok,
+XAU,vol,rs,0.43596,0.46006,0.53430,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+XAU,vol,gph,-0.19865,0.07863,0.45574,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+GC1,simple,cv1,0.59918,0.59559,0.60277,2600,2016-12-26,2026-12-11,0.52000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+GC1,simple,cv2,0.59082,0.58712,0.59452,2600,2016-12-26,2026-12-11,0.52000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+GC1,simple,cv3,0.51871,0.49008,0.53932,2600,2016-12-26,2026-12-11,0.52000,0.52959,bootstrap,ok,
+GC1,simple,cv4,0.51322,0.47622,0.54624,2600,2016-12-26,2026-12-11,0.52000,0.50711,bootstrap,ok,
+GC1,simple,rs,0.54543,0.51418,0.60033,2600,2016-12-26,2026-12-11,0.52000,,bootstrap,ok,
+GC1,simple,gph,0.47178,0.32021,0.71466,2600,2016-12-26,2026-12-11,0.52000,,bootstrap,ok,
+GC1,log,cv1,0.59910,0.59551,0.60269,2600,2016-12-26,2026-12-11,0.52000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+GC1,log,cv2,0.59076,0.58706,0.59446,2600,2016-12-26,2026-12-11,0.52000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+GC1,log,cv3,0.51894,0.49028,0.53965,2600,2016-12-26,2026-12-11,0.52000,0.53091,bootstrap,ok,
+GC1,log,cv4,0.51348,0.47650,0.54653,2600,2016-12-26,2026-12-11,0.52000,0.50849,bootstrap,ok,
+GC1,log,rs,0.54541,0.51387,0.60034,2600,2016-12-26,2026-12-11,0.52000,,bootstrap,ok,
+GC1,log,gph,0.47055,0.32025,0.71476,2600,2016-12-26,2026-12-11,0.52000,,bootstrap,ok,
+GC1,vol,cv1,0.38170,0.37814,0.38526,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+GC1,vol,cv2,0.38965,0.38553,0.39376,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+GC1,vol,cv3,0.49045,0.45765,0.51807,2580,2017-01-23,2026-12-11,,2.35016,bootstrap,ok,
+GC1,vol,cv4,0.47590,0.43913,0.50833,2580,2017-01-23,2026-12-11,,2.08411,bootstrap,ok,
+GC1,vol,rs,0.43715,0.46411,0.54374,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+GC1,vol,gph,-0.28303,0.07924,0.49123,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+UST10_FUT,simple,cv1,0.70347,0.69885,0.70809,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+UST10_FUT,simple,cv2,0.68101,0.67755,0.68448,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+UST10_FUT,simple,cv3,0.50127,0.47510,0.52602,2600,2016-12-26,2026-12-11,0.50000,0.20303,bootstrap,ok,
+UST10_FUT,simple,cv4,0.50382,0.46742,0.53861,2600,2016-12-26,2026-12-11,0.50000,0.20774,bootstrap,ok,
+UST10_FUT,simple,rs,0.56500,0.50566,0.59057,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+UST10_FUT,simple,gph,0.60780,0.31952,0.70011,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+UST10_FUT,log,cv1,0.70347,0.69885,0.70809,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+UST10_FUT,log,cv2,0.68100,0.67754,0.68447,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+UST10_FUT,log,cv3,0.50127,0.47517,0.52608,2600,2016-12-26,2026-12-11,0.50000,0.20305,bootstrap,ok,
+UST10_FUT,log,cv4,0.50374,0.46741,0.53855,2600,2016-12-26,2026-12-11,0.50000,0.20762,bootstrap,ok,
+UST10_FUT,log,rs,0.56481,0.50554,0.59055,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+UST10_FUT,log,gph,0.60794,0.31950,0.69972,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+UST10_FUT,vol,cv1,0.38094,0.37738,0.38451,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+UST10_FUT,vol,cv2,0.39080,0.38669,0.39492,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+UST10_FUT,vol,cv3,0.50722,0.48184,0.53406,2580,2017-01-23,2026-12-11,,2.70006,bootstrap,ok,
+UST10_FUT,vol,cv4,0.50086,0.46169,0.54603,2580,2017-01-23,2026-12-11,,2.55638,bootstrap,ok,
+UST10_FUT,vol,rs,0.45022,0.47674,0.55737,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+UST10_FUT,vol,gph,-0.28844,0.11309,0.49273,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+UST10_YLD,simple,cv1,-0.20344,-0.20766,-0.19923,2600,2016-12-26,2026-12-11,0.48000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+UST10_YLD,simple,cv2,,,,2600,2016-12-26,2026-12-11,0.48000,,asymptotic,pas d'estimation (aucune solution),C = 1 supposé : valable seulement sur fBm simulé
+UST10_YLD,simple,cv3,0.45749,0.43585,0.48029,2600,2016-12-26,2026-12-11,0.48000,181.49094,bootstrap,ok,
+UST10_YLD,simple,cv4,0.46807,0.43597,0.50113,2600,2016-12-26,2026-12-11,0.48000,197.85503,bootstrap,ok,
+UST10_YLD,simple,rs,0.56217,0.48498,0.57923,2600,2016-12-26,2026-12-11,0.48000,,bootstrap,ok,
+UST10_YLD,simple,gph,0.51849,0.30643,0.71853,2600,2016-12-26,2026-12-11,0.48000,,bootstrap,ok,
+UST10_YLD,log,cv1,-0.20344,-0.20766,-0.19923,2600,2016-12-26,2026-12-11,0.48000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+UST10_YLD,log,cv2,,,,2600,2016-12-26,2026-12-11,0.48000,,asymptotic,pas d'estimation (aucune solution),C = 1 supposé : valable seulement sur fBm simulé
+UST10_YLD,log,cv3,0.45749,0.43585,0.48029,2600,2016-12-26,2026-12-11,0.48000,181.49094,bootstrap,ok,
+UST10_YLD,log,cv4,0.46807,0.43597,0.50113,2600,2016-12-26,2026-12-11,0.48000,197.85503,bootstrap,ok,
+UST10_YLD,log,rs,0.56217,0.48498,0.57923,2600,2016-12-26,2026-12-11,0.48000,,bootstrap,ok,
+UST10_YLD,log,gph,0.51849,0.30643,0.71853,2600,2016-12-26,2026-12-11,0.48000,,bootstrap,ok,
+UST10_YLD,vol,cv1,0.37957,0.37600,0.38313,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+UST10_YLD,vol,cv2,0.38708,0.38296,0.39120,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+UST10_YLD,vol,cv3,0.48242,0.45499,0.51554,2580,2017-01-23,2026-12-11,,2.24640,bootstrap,ok,
+UST10_YLD,vol,cv4,0.48951,0.45938,0.52498,2580,2017-01-23,2026-12-11,,2.37760,bootstrap,ok,
+UST10_YLD,vol,rs,0.43277,0.46515,0.54575,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+UST10_YLD,vol,gph,-0.53815,0.10977,0.51763,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+BTC,simple,cv1,0.39202,0.38916,0.39488,3650,2016-12-14,2026-12-11,0.55000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+BTC,simple,cv2,0.40482,0.40152,0.40812,3650,2016-12-14,2026-12-11,0.55000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+BTC,simple,cv3,0.56254,0.53622,0.58109,3650,2016-12-14,2026-12-11,0.55000,4.04907,bootstrap,ok,
+BTC,simple,cv4,0.55144,0.52037,0.57468,3650,2016-12-14,2026-12-11,0.55000,3.67782,bootstrap,ok,
+BTC,simple,rs,0.61364,0.54850,0.63078,3650,2016-12-14,2026-12-11,0.55000,,bootstrap,ok,
+BTC,simple,gph,0.41372,0.30086,0.66230,3650,2016-12-14,2026-12-11,0.55000,,bootstrap,ok,
+BTC,log,cv1,0.39221,0.38936,0.39507,3650,2016-12-14,2026-12-11,0.55000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+BTC,log,cv2,0.40502,0.40172,0.40832,3650,2016-12-14,2026-12-11,0.55000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+BTC,log,cv3,0.56238,0.53602,0.58092,3650,2016-12-14,2026-12-11,0.55000,4.03767,bootstrap,ok,
+BTC,log,cv4,0.55193,0.52049,0.57519,3650,2016-12-14,2026-12-11,0.55000,3.68806,bootstrap,ok,
+BTC,log,rs,0.61429,0.54851,0.63089,3650,2016-12-14,2026-12-11,0.55000,,bootstrap,ok,
+BTC,log,gph,0.41112,0.29936,0.66296,3650,2016-12-14,2026-12-11,0.55000,,bootstrap,ok,
+BTC,vol,cv1,0.36425,0.36135,0.36715,3630,2017-01-03,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+BTC,vol,cv2,0.37446,0.37111,0.37782,3630,2017-01-03,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+BTC,vol,cv3,0.52036,0.49399,0.54356,3630,2017-01-03,2026-12-11,,3.58533,bootstrap,ok,
+BTC,vol,cv4,0.51930,0.48239,0.54906,3630,2017-01-03,2026-12-11,,3.54971,bootstrap,ok,
+BTC,vol,rs,0.39877,0.44972,0.51443,3630,2017-01-03,2026-12-11,,,bootstrap,ok,
+BTC,vol,gph,-0.26598,0.10657,0.44231,3630,2017-01-03,2026-12-11,,,bootstrap,ok,
+VIX,simple,cv1,0.13445,0.13048,0.13842,2600,2016-12-26,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+VIX,simple,cv2,0.13783,0.13333,0.14232,2600,2016-12-26,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+VIX,simple,cv3,0.22728,0.22011,0.25497,2600,2016-12-26,2026-12-11,,2.06976,bootstrap,ok,
+VIX,simple,cv4,0.21196,0.19460,0.24646,2600,2016-12-26,2026-12-11,,1.83574,bootstrap,ok,
+VIX,simple,rs,0.38459,0.36522,0.43837,2600,2016-12-26,2026-12-11,,,bootstrap,ok,
+VIX,simple,gph,0.36831,0.22241,0.62121,2600,2016-12-26,2026-12-11,,,bootstrap,ok,
+VIX,log,cv1,0.14646,0.14251,0.15041,2600,2016-12-26,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+VIX,log,cv2,0.14796,0.14348,0.15244,2600,2016-12-26,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+VIX,log,cv3,0.18268,0.17421,0.21757,2600,2016-12-26,2026-12-11,,1.33034,bootstrap,ok,
+VIX,log,cv4,0.17595,0.15540,0.21486,2600,2016-12-26,2026-12-11,,1.26154,bootstrap,ok,
+VIX,log,rs,0.31909,0.31723,0.38425,2600,2016-12-26,2026-12-11,,,bootstrap,ok,
+VIX,log,gph,0.09457,0.14596,0.55393,2600,2016-12-26,2026-12-11,,,bootstrap,ok,
+VIX,vol,cv1,0.14646,0.14251,0.15041,2601,2016-12-23,2026-12-11,0.20000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+VIX,vol,cv2,0.14796,0.14348,0.15244,2601,2016-12-23,2026-12-11,0.20000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+VIX,vol,cv3,0.18268,0.17448,0.21760,2601,2016-12-23,2026-12-11,0.20000,1.33033,bootstrap,ok,
+VIX,vol,cv4,0.17595,0.15540,0.21486,2601,2016-12-23,2026-12-11,0.20000,1.26154,bootstrap,ok,
+VIX,vol,rs,0.31909,0.31723,0.38425,2601,2016-12-23,2026-12-11,0.20000,,bootstrap,ok,
+VIX,vol,gph,0.09457,0.14596,0.55393,2601,2016-12-23,2026-12-11,0.20000,,bootstrap,ok,
+CL1,simple,cv1,0.49741,0.49395,0.50086,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+CL1,simple,cv2,0.49752,0.49363,0.50142,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+CL1,simple,cv3,0.50891,0.48353,0.53550,2600,2016-12-26,2026-12-11,0.50000,1.09098,bootstrap,ok,
+CL1,simple,cv4,0.50334,0.46792,0.54165,2600,2016-12-26,2026-12-11,0.50000,1.04407,bootstrap,ok,
+CL1,simple,rs,0.53806,0.50311,0.59029,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+CL1,simple,gph,0.52904,0.28105,0.68070,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+CL1,log,cv1,0.49728,0.49382,0.50073,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+CL1,log,cv2,0.49740,0.49351,0.50130,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+CL1,log,cv3,0.50887,0.48365,0.53550,2600,2016-12-26,2026-12-11,0.50000,1.09176,bootstrap,ok,
+CL1,log,cv4,0.50362,0.46806,0.54200,2600,2016-12-26,2026-12-11,0.50000,1.04763,bootstrap,ok,
+CL1,log,rs,0.53707,0.50247,0.58963,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+CL1,log,gph,0.52762,0.27834,0.67842,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+CL1,vol,cv1,0.38161,0.37805,0.38518,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+CL1,vol,cv2,0.39098,0.38686,0.39509,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+CL1,vol,cv3,0.49177,0.46777,0.52257,2580,2017-01-23,2026-12-11,,2.39046,bootstrap,ok,
+CL1,vol,cv4,0.49349,0.45828,0.53046,2580,2017-01-23,2026-12-11,,2.41673,bootstrap,ok,
+CL1,vol,rs,0.41998,0.45868,0.53097,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+CL1,vol,gph,-0.26795,0.04858,0.48301,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+NG1,simple,cv1,0.44454,0.44106,0.44802,2600,2016-12-26,2026-12-11,0.47000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+NG1,simple,cv2,0.44695,0.44295,0.45094,2600,2016-12-26,2026-12-11,0.47000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+NG1,simple,cv3,0.47306,0.44851,0.49576,2600,2016-12-26,2026-12-11,0.47000,1.25362,bootstrap,ok,
+NG1,simple,cv4,0.47975,0.44819,0.51107,2600,2016-12-26,2026-12-11,0.47000,1.32499,bootstrap,ok,
+NG1,simple,rs,0.56368,0.50791,0.60634,2600,2016-12-26,2026-12-11,0.47000,,bootstrap,ok,
+NG1,simple,gph,0.66440,0.34261,0.77947,2600,2016-12-26,2026-12-11,0.47000,,bootstrap,ok,
+NG1,log,cv1,0.44472,0.44124,0.44820,2600,2016-12-26,2026-12-11,0.47000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+NG1,log,cv2,0.44708,0.44309,0.45107,2600,2016-12-26,2026-12-11,0.47000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+NG1,log,cv3,0.47267,0.44804,0.49591,2600,2016-12-26,2026-12-11,0.47000,1.24794,bootstrap,ok,
+NG1,log,cv4,0.47909,0.44801,0.51080,2600,2016-12-26,2026-12-11,0.47000,1.31610,bootstrap,ok,
+NG1,log,rs,0.56319,0.50776,0.60537,2600,2016-12-26,2026-12-11,0.47000,,bootstrap,ok,
+NG1,log,gph,0.66238,0.33653,0.78060,2600,2016-12-26,2026-12-11,0.47000,,bootstrap,ok,
+NG1,vol,cv1,0.38601,0.38245,0.38956,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+NG1,vol,cv2,0.39288,0.38877,0.39699,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+NG1,vol,cv3,0.48903,0.46295,0.51576,2580,2017-01-23,2026-12-11,,2.24322,bootstrap,ok,
+NG1,vol,cv4,0.49341,0.45903,0.53369,2580,2017-01-23,2026-12-11,,2.32770,bootstrap,ok,
+NG1,vol,rs,0.46051,0.46801,0.54384,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+NG1,vol,gph,-0.41800,0.07660,0.50105,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+HG1,simple,cv1,0.53254,0.52908,0.53601,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+HG1,simple,cv2,0.52881,0.52498,0.53264,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+HG1,simple,cv3,0.49530,0.46756,0.51728,2600,2016-12-26,2026-12-11,0.50000,0.74432,bootstrap,ok,
+HG1,simple,cv4,0.49765,0.45936,0.53163,2600,2016-12-26,2026-12-11,0.50000,0.75925,bootstrap,ok,
+HG1,simple,rs,0.55170,0.49850,0.58539,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+HG1,simple,gph,0.48770,0.28114,0.67278,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+HG1,log,cv1,0.53252,0.52906,0.53599,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+HG1,log,cv2,0.52878,0.52495,0.53261,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+HG1,log,cv3,0.49539,0.46757,0.51727,2600,2016-12-26,2026-12-11,0.50000,0.74493,bootstrap,ok,
+HG1,log,cv4,0.49743,0.45904,0.53168,2600,2016-12-26,2026-12-11,0.50000,0.75796,bootstrap,ok,
+HG1,log,rs,0.55203,0.49904,0.58574,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+HG1,log,gph,0.48865,0.28147,0.67208,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+HG1,vol,cv1,0.38052,0.37696,0.38408,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+HG1,vol,cv2,0.38954,0.38542,0.39365,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+HG1,vol,cv3,0.51609,0.49230,0.54071,2580,2017-01-23,2026-12-11,,2.89554,bootstrap,ok,
+HG1,vol,cv4,0.51628,0.47794,0.55604,2580,2017-01-23,2026-12-11,,2.90653,bootstrap,ok,
+HG1,vol,rs,0.43858,0.47937,0.55711,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+HG1,vol,gph,-0.33916,0.10452,0.48809,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+C1,simple,cv1,0.53692,0.53345,0.54038,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+C1,simple,cv2,0.53339,0.52957,0.53721,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+C1,simple,cv3,0.49428,0.47070,0.51974,2600,2016-12-26,2026-12-11,0.50000,0.71563,bootstrap,ok,
+C1,simple,cv4,0.50381,0.47274,0.53777,2600,2016-12-26,2026-12-11,0.50000,0.77284,bootstrap,ok,
+C1,simple,rs,0.54128,0.49367,0.58719,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+C1,simple,gph,0.51060,0.28310,0.68366,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+C1,log,cv1,0.53696,0.53349,0.54043,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+C1,log,cv2,0.53343,0.52961,0.53725,2600,2016-12-26,2026-12-11,0.50000,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+C1,log,cv3,0.49417,0.47075,0.51977,2600,2016-12-26,2026-12-11,0.50000,0.71478,bootstrap,ok,
+C1,log,cv4,0.50372,0.47272,0.53774,2600,2016-12-26,2026-12-11,0.50000,0.77207,bootstrap,ok,
+C1,log,rs,0.54143,0.49338,0.58724,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+C1,log,gph,0.50932,0.29135,0.68596,2600,2016-12-26,2026-12-11,0.50000,,bootstrap,ok,
+C1,vol,cv1,0.38519,0.38163,0.38874,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+C1,vol,cv2,0.39198,0.38787,0.39609,2580,2017-01-23,2026-12-11,,,asymptotic,ok,C = 1 supposé : valable seulement sur fBm simulé
+C1,vol,cv3,0.46475,0.44052,0.49713,2580,2017-01-23,2026-12-11,,1.87754,bootstrap,ok,
+C1,vol,cv4,0.47093,0.43601,0.50710,2580,2017-01-23,2026-12-11,,1.96875,bootstrap,ok,
+C1,vol,rs,0.41140,0.44730,0.52500,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
+C1,vol,gph,-0.31771,0.04425,0.46563,2580,2017-01-23,2026-12-11,,,bootstrap,ok,
