@@ -4,8 +4,8 @@ Responsable : Alexis.
 
 Utilisation (depuis la racine du dépôt) :
     python scripts/run_montecarlo_calibrated.py --yahoo       # télécharge les données gratuites
-    python scripts/run_montecarlo_calibrated.py               # les trois étapes (environ 8 min)
-    python scripts/run_montecarlo_calibrated.py --fast        # 50 trajectoires, moins d'une minute
+    python scripts/run_montecarlo_calibrated.py               # les trois étapes (15 à 25 min)
+    python scripts/run_montecarlo_calibrated.py --fast        # 50 trajectoires, quelques minutes
     python scripts/run_montecarlo_calibrated.py --etapes rolling
 
 Données : load_asset (Jennifer) si disponible, sinon data/raw/<actif>.csv (Bloomberg),
@@ -222,8 +222,8 @@ def analyser_actif(tache: tuple) -> tuple[str, pd.DataFrame, pd.DataFrame]:
                 bas, moy, haut = bande_permutation(r_log, f, m, mode, n_sim)
                 ligne |= {"perm_low": bas, "perm_mean": moy, "perm_high": haut}
             bilan.append(ligne)
-    # mémoire longue de |r| : GPH regarde les basses fréquences, que cv3 et cv4 (échelles 1 à 5
-    # jours) ne voient pas. Série entière seulement : trop dispersé sur 500 points.
+    # mémoire longue de |r| : GPH regarde les basses fréquences ; cv4 (filtre a2, échelles 1 à 5
+    # jours) y est presque aveugle. Série entière seulement : trop dispersé sur 500 points.
     s = series["abs_r"][0]
     g = estimate_hurst(s.to_numpy(), "gph", B=B)
     bas, moy, haut = bande_permutation(r_log, pd.Series.abs, "gph", "increments", n_sim)
