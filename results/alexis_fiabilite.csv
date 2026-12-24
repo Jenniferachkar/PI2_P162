@@ -1,0 +1,85 @@
+asset,source,n_reel,method,N,biais_max,rmse_max,couverture_min,verdict
+EURUSD,Yahoo,2600.0000,cv1,2600,0.0004,0.0022,0.9400,fBm seulement
+EURUSD,Yahoo,2600.0000,cv2,2600,0.0002,0.0023,0.9440,fBm seulement
+EURUSD,Yahoo,2600.0000,cv3,2600,0.0037,0.0142,0.6660,"H oui, IC non"
+EURUSD,Yahoo,2600.0000,cv4,2600,0.0017,0.0187,0.8940,fiable
+EURUSD,Yahoo,2600.0000,gph,2600,0.0110,0.1095,0.0000,non fiable
+EURUSD,Yahoo,2600.0000,rs,2600,0.1371,0.1376,0.0000,non fiable
+GC1,Yahoo,2513.0000,cv1,2500,0.0006,0.0023,0.9320,fBm seulement
+GC1,Yahoo,2513.0000,cv2,2500,0.0001,0.0024,0.9380,fBm seulement
+GC1,Yahoo,2513.0000,cv3,2500,0.0045,0.0147,0.6820,"H oui, IC non"
+GC1,Yahoo,2513.0000,cv4,2500,0.0011,0.0195,0.8940,fiable
+GC1,Yahoo,2513.0000,gph,2500,0.0140,0.1096,0.0000,non fiable
+GC1,Yahoo,2513.0000,rs,2500,0.1384,0.1389,0.0000,non fiable
+UST10_FUT,Yahoo,2515.0000,cv1,2500,0.0006,0.0023,0.9320,fBm seulement
+UST10_FUT,Yahoo,2515.0000,cv2,2500,0.0001,0.0024,0.9380,fBm seulement
+UST10_FUT,Yahoo,2515.0000,cv3,2500,0.0045,0.0147,0.6820,"H oui, IC non"
+UST10_FUT,Yahoo,2515.0000,cv4,2500,0.0011,0.0195,0.8940,fiable
+UST10_FUT,Yahoo,2515.0000,gph,2500,0.0140,0.1096,0.0000,non fiable
+UST10_FUT,Yahoo,2515.0000,rs,2500,0.1384,0.1389,0.0000,non fiable
+UST10_YLD,Yahoo,2512.0000,cv1,2500,0.0006,0.0023,0.9320,fBm seulement
+UST10_YLD,Yahoo,2512.0000,cv2,2500,0.0001,0.0024,0.9380,fBm seulement
+UST10_YLD,Yahoo,2512.0000,cv3,2500,0.0045,0.0147,0.6820,"H oui, IC non"
+UST10_YLD,Yahoo,2512.0000,cv4,2500,0.0011,0.0195,0.8940,fiable
+UST10_YLD,Yahoo,2512.0000,gph,2500,0.0140,0.1096,0.0000,non fiable
+UST10_YLD,Yahoo,2512.0000,rs,2500,0.1384,0.1389,0.0000,non fiable
+BTC,Yahoo,3652.0000,cv1,3650,0.0005,0.0018,0.9340,fBm seulement
+BTC,Yahoo,3652.0000,cv2,3650,0.0000,0.0018,0.9400,fBm seulement
+BTC,Yahoo,3652.0000,cv3,3650,0.0041,0.0131,0.6640,"H oui, IC non"
+BTC,Yahoo,3652.0000,cv4,3650,0.0013,0.0159,0.8900,fiable
+BTC,Yahoo,3652.0000,gph,3650,0.0229,0.0967,0.0000,non fiable
+BTC,Yahoo,3652.0000,rs,3650,0.1322,0.1326,0.0000,non fiable
+VIX,Yahoo,2515.0000,cv1,2500,0.0006,0.0023,0.9320,fBm seulement
+VIX,Yahoo,2515.0000,cv2,2500,0.0001,0.0024,0.9380,fBm seulement
+VIX,Yahoo,2515.0000,cv3,2500,0.0045,0.0147,0.6820,"H oui, IC non"
+VIX,Yahoo,2515.0000,cv4,2500,0.0011,0.0195,0.8940,fiable
+VIX,Yahoo,2515.0000,gph,2500,0.0140,0.1096,0.0000,non fiable
+VIX,Yahoo,2515.0000,rs,2500,0.1384,0.1389,0.0000,non fiable
+CL1,Yahoo,2504.0000,cv1,2500,0.0006,0.0023,0.9320,fBm seulement
+CL1,Yahoo,2504.0000,cv2,2500,0.0001,0.0024,0.9380,fBm seulement
+CL1,Yahoo,2504.0000,cv3,2500,0.0045,0.0147,0.6820,"H oui, IC non"
+CL1,Yahoo,2504.0000,cv4,2500,0.0011,0.0195,0.8940,fiable
+CL1,Yahoo,2504.0000,gph,2500,0.0140,0.1096,0.0000,non fiable
+CL1,Yahoo,2504.0000,rs,2500,0.1384,0.1389,0.0000,non fiable
+NG1,Yahoo,2513.0000,cv1,2500,0.0006,0.0023,0.9320,fBm seulement
+NG1,Yahoo,2513.0000,cv2,2500,0.0001,0.0024,0.9380,fBm seulement
+NG1,Yahoo,2513.0000,cv3,2500,0.0045,0.0147,0.6820,"H oui, IC non"
+NG1,Yahoo,2513.0000,cv4,2500,0.0011,0.0195,0.8940,fiable
+NG1,Yahoo,2513.0000,gph,2500,0.0140,0.1096,0.0000,non fiable
+NG1,Yahoo,2513.0000,rs,2500,0.1384,0.1389,0.0000,non fiable
+HG1,Yahoo,2513.0000,cv1,2500,0.0006,0.0023,0.9320,fBm seulement
+HG1,Yahoo,2513.0000,cv2,2500,0.0001,0.0024,0.9380,fBm seulement
+HG1,Yahoo,2513.0000,cv3,2500,0.0045,0.0147,0.6820,"H oui, IC non"
+HG1,Yahoo,2513.0000,cv4,2500,0.0011,0.0195,0.8940,fiable
+HG1,Yahoo,2513.0000,gph,2500,0.0140,0.1096,0.0000,non fiable
+HG1,Yahoo,2513.0000,rs,2500,0.1384,0.1389,0.0000,non fiable
+C1,Yahoo,2508.0000,cv1,2500,0.0006,0.0023,0.9320,fBm seulement
+C1,Yahoo,2508.0000,cv2,2500,0.0001,0.0024,0.9380,fBm seulement
+C1,Yahoo,2508.0000,cv3,2500,0.0045,0.0147,0.6820,"H oui, IC non"
+C1,Yahoo,2508.0000,cv4,2500,0.0011,0.0195,0.8940,fiable
+C1,Yahoo,2508.0000,gph,2500,0.0140,0.1096,0.0000,non fiable
+C1,Yahoo,2508.0000,rs,2500,0.1384,0.1389,0.0000,non fiable
+,,,cv1,1000,0.0016,0.0044,0.9380,fBm seulement
+,,,cv1,2500,0.0006,0.0023,0.9320,fBm seulement
+,,,cv1,3650,0.0005,0.0018,0.9340,fBm seulement
+,,,cv1,5000,0.0004,0.0015,0.9400,fBm seulement
+,,,cv2,1000,0.0002,0.0044,0.9420,fBm seulement
+,,,cv2,2500,0.0001,0.0024,0.9380,fBm seulement
+,,,cv2,3650,0.0000,0.0018,0.9400,fBm seulement
+,,,cv2,5000,0.0001,0.0016,0.9420,fBm seulement
+,,,cv3,1000,0.0105,0.0262,0.7160,"H oui, IC non"
+,,,cv3,2500,0.0045,0.0147,0.6820,"H oui, IC non"
+,,,cv3,3650,0.0041,0.0131,0.6640,"H oui, IC non"
+,,,cv3,5000,0.0031,0.0108,0.6520,"H oui, IC non"
+,,,cv4,1000,0.0023,0.0308,0.9080,fiable
+,,,cv4,2500,0.0011,0.0195,0.8940,fiable
+,,,cv4,3650,0.0013,0.0159,0.8900,fiable
+,,,cv4,5000,0.0009,0.0140,0.8700,fiable
+,,,gph,1000,0.0100,0.1390,0.2100,non fiable
+,,,gph,2500,0.0140,0.1096,0.0000,non fiable
+,,,gph,3650,0.0229,0.0967,0.0000,non fiable
+,,,gph,5000,0.0045,0.0909,0.0000,non fiable
+,,,rs,1000,0.1537,0.1550,0.0000,non fiable
+,,,rs,2500,0.1384,0.1389,0.0000,non fiable
+,,,rs,3650,0.1322,0.1326,0.0000,non fiable
+,,,rs,5000,0.1268,0.1272,0.0000,non fiable
